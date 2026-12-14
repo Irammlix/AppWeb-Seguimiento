@@ -5,6 +5,9 @@ const config: NextConfig = {
   devIndicators: false,
   // Deja subir la foto de perfil (2 MB) con margen.
   experimental: { serverActions: { bodySizeLimit: '3mb' } },
+  async redirects() {
+    return [{ source: '/equipo', destination: '/escuadron', permanent: false }]
+  },
   async headers() {
     return [{ source: '/guia.vrm', headers: [{ key: 'Cache-Control', value: 'private, max-age=86400' }] }, {
       source: '/:path*',

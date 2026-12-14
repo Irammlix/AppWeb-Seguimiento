@@ -174,5 +174,44 @@ dialog .grid input, dialog .grid select { width: 100%; }
   .map li:not(.end)::after { display: block; left: 28px; right: auto; top: 34px; width: 0; height: 100%; border-width: 0 0 0 4px; border-style: dashed; }
   .map li.done:not(.end)::after { border-style: solid; }
 }
+.see-more { display: none; }
+@media (max-width: 900px), (max-height: 800px) {
+  .map.short li.more { display: none; }
+  .map.short li.edge::after { display: none; }
+  .see-more { display: block; margin: .25rem auto .5rem; }
+}
 .check { display: flex; align-items: center; gap: .5rem; }
 .check input { width: auto; }
+/* Escuadrón */
+.goal { border-color: #e6394680; }
+.goal .bar { margin: .5rem 0; }
+.goal .bar > i { background: linear-gradient(90deg, #e63946, var(--accent), var(--gold)); }
+.rank { display: grid; grid-template-columns: 22px 36px minmax(0, 1fr) 70px 70px; gap: .6rem; align-items: center; padding: .55rem .5rem; border: 1px solid transparent; border-bottom-color: var(--line); border-radius: 10px; color: var(--text); text-decoration: none; overflow-wrap: anywhere; }
+a.rank:hover, a.rank:focus-visible { background: #ffffff0d; }
+.rank.you { border-color: var(--accent); }
+.rank.head { color: var(--soft); font-size: 12px; padding-block: 2px; }
+ol.list li { padding: 0; border: 0; }
+.num { text-align: right; font-variant-numeric: tabular-nums; }
+.first { color: var(--gold); }
+.heat { border-collapse: separate; border-spacing: 4px; min-width: 440px; }
+.heat th, .heat td { border: 0; text-align: center; font-weight: 400; }
+.heat thead th { font-size: 12px; color: var(--soft); }
+.heat th[scope="row"] { text-align: left; white-space: nowrap; font-weight: 700; }
+.heat td { height: 32px; border-radius: 7px; vertical-align: middle; }
+.heat a, .feed a { color: inherit; text-decoration: none; }
+.legend { display: flex; gap: 4px; align-items: center; font-size: 12px; color: var(--soft); margin-top: .5rem; }
+.legend i { width: 14px; height: 10px; border-radius: 3px; }
+.who { display: flex; gap: .4rem; flex-wrap: wrap; margin-top: .5rem; }
+.who button[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: #22040f; }
+.year { --cell: 30px; overflow-x: auto; padding: .5rem 0; }
+.year .months { display: grid; grid-auto-flow: column; grid-auto-columns: var(--cell); gap: 4px; margin-left: 36px; width: max-content; color: var(--soft); font-size: 12px; white-space: nowrap; }
+.year .body { display: flex; gap: 6px; width: max-content; }
+.year .days { display: grid; grid-template-rows: repeat(7, var(--cell)); gap: 4px; width: 30px; align-items: center; font-size: 11px; color: var(--soft); }
+.year .squares { display: grid; grid-auto-flow: column; grid-template-rows: repeat(7, var(--cell)); grid-auto-columns: var(--cell); gap: 4px; }
+.year .squares i { border-radius: 7px; }
+@media (max-width: 700px) {
+  .year { --cell: 18px; }
+  .year .squares i { border-radius: 4px; }
+  .rank { grid-template-columns: 18px 36px minmax(0, 1fr) 56px; }
+  .rank .streak { display: none; }
+}

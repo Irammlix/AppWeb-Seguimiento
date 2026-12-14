@@ -32,6 +32,19 @@ test('elegir ruta, marcar un módulo y verlo completado al volver', async ({ pag
   expect(await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth)).toBeLessThanOrEqual(0)
 })
 
+test('en pantalla chica la ruta empieza recortada', async ({ page }) => {
+  const me = await createUser(`Corta ${Date.now()}`)
+  await page.setViewportSize({ width: 375, height: 700 })
+  await loginMember(page, me.email)
+  await page.goto('/camino')
+  const points = page.locator('ol.map li:visible')
+  await expect(points).toHaveCount(5)
+  await page.getByRole('button', { name: 'Ver toda la ruta (20 módulos)' }).click()
+  await expect(points).toHaveCount(20)
+  await page.getByRole('button', { name: 'Ver menos' }).click()
+  await expect(points).toHaveCount(5)
+})
+
 test('dos pestañas: no se marca dos veces ni un módulo que no toca', async ({ page, context }) => {
   const me = await createUser(`Pestañas ${Date.now()}`)
   await loginMember(page, me.email)

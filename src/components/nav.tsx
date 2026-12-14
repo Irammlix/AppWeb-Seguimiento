@@ -23,9 +23,8 @@ export async function Nav() {
           </NavLink>
           <NavLink href="/" className="item" title="Inicio"><Icon name="home" /><span>Inicio</span></NavLink>
           <NavLink href="/camino" className="item" title="Mi camino"><Icon name="path" /><span>Mi camino</span></NavLink>
-          <NavLink href="/equipo" className="item" title="Escuadrón"><Icon name="squad" /><span>Escuadrón</span></NavLink>
+          <NavLink href="/escuadron" className="item" title="Escuadrón"><Icon name="squad" /><span>Escuadrón</span></NavLink>
           <NavLink href="/ctfs" className="item" title="CTFs"><Icon name="flag" /><span>CTFs</span></NavLink>
-          <NavLink href={`/registros?integrante=${me.id}`} className="item" title="Mis retos"><Icon name="list" /><span>Mis retos</span></NavLink>
           <NavLink href="/registrar" className="button new" title="Nuevo reto"><Icon name="plus" /><span>Nuevo reto</span></NavLink>
           {me.role === 'capitana' && <NavLink href="/admin" className="item" title="Administración"><Icon name="shield" /><span>Administración</span></NavLink>}
         </>

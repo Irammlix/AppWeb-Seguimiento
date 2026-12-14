@@ -1,3 +1,4 @@
+import Link from 'next/link'
 import { ActionForm } from '@/components/action-form'
 import { CATEGORIES, LABELS } from '@/lib/domain/constants'
 import { requireMember } from '@/lib/session'
@@ -14,7 +15,7 @@ export default async function ProfilePage() {
           // eslint-disable-next-line @next/next/no-img-element -- la foto es privada y pasa por una ruta con sesión
           ? <img className="avatar" src={`/avatar/${me.id}`} alt="Foto actual" />
           : <span className="avatar empty">tu img</span>}
-        <div><strong className="mono">{me.username ?? me.display_name}</strong><div className="muted">{me.real_name ?? 'Sin nombre real'}</div></div>
+        <div><strong className="mono">{me.username ?? me.display_name}</strong><div className="muted">{me.real_name ?? 'Sin nombre real'}</div><Link href={`/registros?integrante=${me.id}`}>Mis retos</Link></div>
       </section>
       <ActionForm action={saveProfile} className="panel grid">
       <label>Username<input name="username" pattern="[a-z0-9_]{3,24}" maxLength={24} placeholder="0xnyx" title="De 3 a 24: minúsculas, números o guion bajo" defaultValue={me.username ?? ''} /></label>

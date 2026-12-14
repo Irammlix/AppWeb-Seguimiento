@@ -13,6 +13,14 @@ async function all<T>(page: (from: number, to: number) => PromiseLike<{ data: T[
   }
 }
 
+/** Integrantes activas, por nombre visible. */
+export async function loadMembers() {
+  const supabase = await createClient()
+  const { data, error } = await supabase.from('profiles').select('id, display_name, username, has_avatar').eq('active', true).order('display_name')
+  if (error) throw new Error('No se pudo cargar el equipo')
+  return data as { id: string; display_name: string; username: string | null; has_avatar: boolean }[]
+}
+
 /** Todos los registros, módulos y CTFs del equipo. */
 export async function loadTeamData(): Promise<{ records: RecordRow[]; modules: ModuleRow[]; ctfs: CtfRow[] }> {
   const supabase = await createClient()

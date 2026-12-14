@@ -31,12 +31,10 @@ test('usuaria nueva, datos, equipo, especialidad y móvil', async ({ page }) => 
   await page.getByLabel('Especialidad principal').selectOption('reversing')
   await page.getByRole('button', { name: 'Guardar' }).click()
   await expect(page.getByText('Perfil guardado.')).toBeVisible()
-  await page.goto('/equipo')
-  await expect(page.getByRole('row', { name: new RegExp(me.name) })).toContainText('Reversing')
-  await expect(page.getByText('CTFs este año')).toBeVisible()
-  await expect(page.getByRole('heading', { name: 'Huecos' })).toBeVisible()
+  await page.goto('/escuadron')
+  await expect(page.getByRole('row', { name: new RegExp(me.name) })).toContainText('2')
 
-  for (const path of ['/', '/equipo', '/registros', '/registrar', '/ctfs']) {
+  for (const path of ['/', '/escuadron', '/registros', '/registrar', '/ctfs']) {
     await page.goto(path)
     const overflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth)
     expect(overflow, path).toBeLessThanOrEqual(0)

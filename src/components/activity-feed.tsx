@@ -1,7 +1,8 @@
+import Link from 'next/link'
 import type { Activity } from '@/lib/domain/activity'
 import { ago } from '@/lib/domain/guide'
 
-export type Face = { id: string; name: string; hasAvatar: boolean }
+export type Face = { id: string; name: string; username: string | null; hasAvatar: boolean }
 
 const VERBS = {
   mine: { reto: 'Resolviste un reto', avance: 'Avanzaste en tu estudio', modulo: 'Completaste un módulo de HTB' },
@@ -25,7 +26,7 @@ export function ActivityFeed({ events, faces, today }: { events: Activity[]; fac
           <li key={e.key} className={e.kind}>
             {face && <Photo face={face} className="face" />}
             <div>
-              <div>{face ? <><span className="nick">{face.name}</span> {VERBS.theirs[e.kind]}</> : VERBS.mine[e.kind]}</div>
+              <div>{face ? <>{face.username ? <Link className="nick" href={`/escuadron/${face.username}`}>{face.name}</Link> : <span className="nick">{face.name}</span>} {VERBS.theirs[e.kind]}</> : VERBS.mine[e.kind]}</div>
               <div className="what">{e.what}</div>
               {e.noEvidence && <span className="no-evidence">sin evidencia</span>}
             </div>
