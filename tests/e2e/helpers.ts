@@ -31,7 +31,8 @@ export async function login(page: Page, email: string, password = PASSWORD) {
 
 export async function loginMember(page: Page, email: string) {
   await login(page, email)
-  await expect(page.getByRole('button', { name: 'Salir' })).toBeVisible()
+  // En pantallas angostas la barra está cerrada y lo que se ve es el botón que la abre.
+  await expect(page.getByRole('navigation', { name: 'Menú principal' }).or(page.getByRole('button', { name: 'Abrir el menú' }))).toBeVisible()
 }
 
 function totp(secret: string): string {

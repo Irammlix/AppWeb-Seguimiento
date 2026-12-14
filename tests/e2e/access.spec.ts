@@ -37,7 +37,7 @@ test('invitación completa, enlace de un solo uso y desactivación', async ({ pa
   await guest.getByRole('button', { name: 'Aceptar invitación' }).click()
   await guest.getByLabel('Nueva contraseña').fill(PASSWORD)
   await guest.getByRole('button', { name: 'Guardar contraseña' }).click()
-  await expect(guest.getByRole('button', { name: 'Salir' })).toBeVisible()
+  await expect(guest.getByRole('navigation', { name: 'Menú principal' })).toBeVisible()
 
   const second = await (await browser.newContext()).newPage()
   await second.goto(link)
