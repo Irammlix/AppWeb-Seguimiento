@@ -7,7 +7,6 @@ test('usuaria nueva, datos, equipo, especialidad y móvil', async ({ page }) => 
   await page.setViewportSize({ width: 375, height: 800 })
   await loginMember(page, me.email)
 
-  await expect(page.getByText('Sin datos suficientes').first()).toBeVisible()
   await expect(page.getByRole('link', { name: 'Registrar mi primer reto' })).toBeVisible()
 
   await page.goto('/registrar')
@@ -21,9 +20,7 @@ test('usuaria nueva, datos, equipo, especialidad y móvil', async ({ page }) => 
 
   await page.goto('/')
   await expect(page.getByTestId('this-month')).toHaveText('1')
-  for (const label of ['Autonomía', 'Nivel sin ayuda', 'Categorías sin tocar', 'CTFs', 'Simulacro']) {
-    await expect(page.getByTestId('signals').getByText(label, { exact: false }).first()).toBeVisible()
-  }
+  await expect(page.getByRole('heading', { name: '¿Estoy avanzando?' })).toHaveCount(0)
   await expect(page.getByText('Primer reto')).toBeVisible()
   await expect(page.locator('main')).not.toContainText(other.name)
 
