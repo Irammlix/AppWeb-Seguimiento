@@ -21,7 +21,7 @@ export default async function HomePage() {
   const month = monthSummary(mine, me.id, today)
   const signals = progressSignals(mine, ctfs, me.id, today)
   const recent = mine.toSorted((a, b) => b.done_on.localeCompare(a.done_on)).slice(0, 5)
-  const days = streak(mine, today)
+  const days = streak(mine.map((r) => r.done_on), today)
   const doneToday = mine.some((r) => r.done_on === today)
   const next = upcoming.ok ? upcoming.events[0] : undefined
   const { current: alone, previous: before } = signals.autonomy

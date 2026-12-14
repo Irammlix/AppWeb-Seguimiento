@@ -2,7 +2,7 @@ import { CATEGORIES, DIFFICULTY, HELP, type Category } from './constants'
 import type { RecordRow } from './types'
 
 const emptyMap = () => Object.fromEntries(CATEGORIES.map((c) => [c, 0])) as Record<Category, number>
-const score = (r: RecordRow) => (r.kind === 'reto' && r.difficulty && r.help ? DIFFICULTY[r.difficulty] * HELP[r.help] : 0)
+export const score = (r: RecordRow) => (r.kind === 'reto' && r.difficulty && r.help ? DIFFICULTY[r.difficulty] * HELP[r.help] : 0)
 
 export function skillMap(records: RecordRow[]): Record<Category, number> {
   const map = emptyMap()

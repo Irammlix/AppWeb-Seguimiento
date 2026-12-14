@@ -10,13 +10,13 @@ const rec = (done_on: string, extra: Partial<RecordRow> = {}): RecordRow => ({
 
 describe('streak', () => {
   it('cuenta días seguidos hasta hoy, sin sumar dos del mismo día', () => {
-    expect(streak([rec('2026-03-01'), rec('2026-02-28'), rec('2026-02-28')], '2026-03-01')).toBe(2)
+    expect(streak(['2026-03-01', '2026-02-28', '2026-02-28'], '2026-03-01')).toBe(2)
   })
   it('sigue viva si ayer hubo registro y hoy todavía no', () => {
-    expect(streak([rec('2026-02-28'), rec('2026-02-27')], '2026-03-01')).toBe(2)
+    expect(streak(['2026-02-28', '2026-02-27'], '2026-03-01')).toBe(2)
   })
   it('se corta al faltar un día entero', () => {
-    expect(streak([rec('2026-02-27')], '2026-03-01')).toBe(0)
+    expect(streak(['2026-02-27'], '2026-03-01')).toBe(0)
   })
 })
 

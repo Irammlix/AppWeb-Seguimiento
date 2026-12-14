@@ -8,9 +8,9 @@ const shift = (date: string, days: number) => new Date(Date.parse(date) + days *
 
 export const daysUntil = (date: string, today: string) => Math.max(0, Math.round((Date.parse(date) - Date.parse(today)) / DAY))
 
-/** Días seguidos con al menos un registro. Sigue viva hasta que termine el día siguiente. */
-export function streak(records: RecordRow[], today: string): number {
-  const days = new Set(records.map((r) => r.done_on))
+/** Días seguidos con actividad (retos, avances o módulos). Sigue viva hasta que termine el día siguiente. */
+export function streak(dates: string[], today: string): number {
+  const days = new Set(dates)
   let day = days.has(today) ? today : shift(today, -1)
   let total = 0
   for (; days.has(day); day = shift(day, -1)) total++
