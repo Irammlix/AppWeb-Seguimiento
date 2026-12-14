@@ -11,7 +11,7 @@ export default async function TeamPage() {
   const supabase = await createClient()
   const [{ records, ctfs }, { data: members }] = await Promise.all([
     loadTeamData(),
-    supabase.from('profiles').select('id, display_name, primary_specialty, secondary_specialty').eq('active', true).order('display_name'),
+    supabase.from('profiles').select('id, display_name, username, real_name, primary_specialty, secondary_specialty').eq('active', true).order('display_name'),
   ])
   const names = new Map(members?.map((m) => [m.id, m.display_name]))
   const map = teamMap(records)
@@ -35,7 +35,7 @@ export default async function TeamPage() {
           <tbody>
             {members?.map((m) => (
               <tr key={m.id}>
-                <td>{m.display_name}</td>
+                <td>{m.username && <strong className="mono">{m.username} </strong>}<span className={m.username ? 'muted' : undefined}>{m.display_name}{m.real_name && ` · ${m.real_name}`}</span></td>
                 <td>{m.primary_specialty ? LABELS.category[m.primary_specialty as Category] : '—'}</td>
                 <td>{m.secondary_specialty ? LABELS.category[m.secondary_specialty as Category] : '—'}</td>
               </tr>

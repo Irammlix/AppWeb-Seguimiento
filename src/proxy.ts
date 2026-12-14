@@ -10,8 +10,9 @@ function contentSecurityPolicy(nonce: string) {
     "default-src 'self'",
     `script-src 'self' 'nonce-${nonce}' 'strict-dynamic'${dev ? " 'unsafe-eval'" : ''}`,
     "style-src 'self' 'unsafe-inline'",
-    "img-src 'self' data:",
-    `connect-src 'self'${dev ? ' ws:' : ''}`,
+    // blob: lo usa el cargador 3D para las texturas de la guía.
+    "img-src 'self' data: blob:",
+    `connect-src 'self' blob:${dev ? ' ws:' : ''}`,
     "object-src 'none'",
     "base-uri 'self'",
     "form-action 'self'",

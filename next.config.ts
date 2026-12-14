@@ -3,8 +3,10 @@ import type { NextConfig } from 'next'
 const config: NextConfig = {
   poweredByHeader: false,
   devIndicators: false,
+  // Deja subir la foto de perfil (2 MB) con margen.
+  experimental: { serverActions: { bodySizeLimit: '3mb' } },
   async headers() {
-    return [{
+    return [{ source: '/guia.vrm', headers: [{ key: 'Cache-Control', value: 'private, max-age=86400' }] }, {
       source: '/:path*',
       headers: [
         { key: 'X-Content-Type-Options', value: 'nosniff' },

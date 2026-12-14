@@ -7,6 +7,7 @@ import { createClient } from './supabase/server'
 export type Profile = {
   id: string; display_name: string; role: 'integrante' | 'capitana'; active: boolean
   primary_specialty: Category | null; secondary_specialty: Category | null
+  username: string | null; real_name: string | null; has_avatar: boolean
 }
 
 export const getSession = cache(async () => {
@@ -14,7 +15,7 @@ export const getSession = cache(async () => {
   const { data: { user } } = await supabase.auth.getUser()
   if (!user) return null
   const [{ data: profile }, { data: aal }] = await Promise.all([
-    supabase.from('profiles').select('id, display_name, role, active, primary_specialty, secondary_specialty').eq('id', user.id).single<Profile>(),
+    supabase.from('profiles').select('id, display_name, role, active, primary_specialty, secondary_specialty, username, real_name, has_avatar').eq('id', user.id).single<Profile>(),
     supabase.auth.mfa.getAuthenticatorAssuranceLevel(),
   ])
   if (!profile) return null

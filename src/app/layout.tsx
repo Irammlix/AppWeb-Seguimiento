@@ -1,4 +1,5 @@
 import type { Metadata, Viewport } from 'next'
+import { Backdrop } from '@/components/backdrop'
 import { Nav } from '@/components/nav'
 import './globals.css'
 
@@ -9,8 +10,11 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
   return (
     <html lang="es">
       <body>
-        <Nav />
-        <main>{children}</main>
+        <Backdrop />
+        <div className="app">
+          <Nav />
+          <main>{children}</main>
+        </div>
       </body>
     </html>
   )
