@@ -1,5 +1,5 @@
 'use client'
-import { useActionState } from 'react'
+import { startTransition, useActionState } from 'react'
 
 export type FormState = { error?: string; ok?: string }
 
@@ -9,9 +9,11 @@ export function ActionForm({ action, children, className }: {
   children: React.ReactNode
   className?: string
 }) {
+  // Se envía con onSubmit porque React vacía los formularios tras una action y aquí no debe perderse lo escrito.
   const [state, formAction, pending] = useActionState(action, {})
   return (
-    <form action={formAction} className={className}>
+
+    <form className={className} onSubmit={(e) => { e.preventDefault(); const data = new FormData(e.currentTarget); startTransition(() => formAction(data)) }}>
       <fieldset disabled={pending}>{children}</fieldset>
       {state.error && <p role="alert" className="error">{state.error}</p>}
       {state.ok && <p role="status" className="ok">{state.ok}</p>}
