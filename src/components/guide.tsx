@@ -1,11 +1,28 @@
 'use client'
 import { useEffect, useRef, useState } from 'react'
+import type { Line } from '@/lib/domain/guide'
+import { hush, speak, speaking } from './voice'
 
 /** La guía: globo de diálogo y personaje 3D (public/guia.vrm). */
-export function Guide({ lines, celebrate }: { lines: string[]; celebrate: boolean }) {
+export function Guide({ lines, celebrate }: { lines: Line[]; celebrate: boolean }) {
   const [turn, setTurn] = useState(0)
   const [state, setState] = useState<'cargando' | 'listo' | 'error'>('cargando')
   const box = useRef<HTMLDivElement>(null)
+
+  const greeting = lines[0].audio
+
+  // Saluda al abrir; si el navegador lo bloquea, con el primer toque o tecla.
+  useEffect(() => {
+    let gone = false
+    const retry = () => { stop(); void speak(greeting) }
+    const stop = () => { removeEventListener('pointerdown', retry); removeEventListener('keydown', retry) }
+    void speak(greeting).then((played) => {
+      if (played || gone) return
+      addEventListener('pointerdown', retry)
+      addEventListener('keydown', retry)
+    })
+    return () => { gone = true; stop(); hush() }
+  }, [greeting])
 
   useEffect(() => {
     const host = box.current
@@ -80,7 +97,8 @@ export function Guide({ lines, celebrate }: { lines: string[]; celebrate: boolea
         vrm.scene.position.y = party > 0 && !still ? Math.abs(Math.sin(party * 7)) * 0.04 : 0
         vrm.expressionManager?.setValue('blink', t % 3.6 < 0.14 ? 1 : 0)
         vrm.expressionManager?.setValue('happy', party > 0 ? 0.8 : 0)
-        const from = height * 0.5, to = height * 1.06, middle = (from + to) / 2
+        vrm.expressionManager?.setValue('aa', speaking() ? Math.abs(Math.sin(performance.now() / 70)) * 0.7 : 0)
+        const from = height * 0.5, to = height * 1.08, middle = (from + to) / 2
         const distance = Math.max(to - from, 0.8 / camera.aspect) / 2 / Math.tan(THREE.MathUtils.degToRad(14))
         camera.position.set(0, middle, distance)
         camera.lookAt(0, middle, 0)
@@ -96,8 +114,8 @@ export function Guide({ lines, celebrate }: { lines: string[]; celebrate: boolea
 
   return (
     <>
-      <button type="button" className="bubble" aria-live="polite" title="Toca para otro mensaje" onClick={() => setTurn((n) => n + 1)}>
-        <b>Iram</b>{lines[turn % lines.length]}
+      <button type="button" className="bubble" aria-live="polite" title="Toca para otro mensaje" onClick={() => { setTurn(turn + 1); void speak(lines[(turn + 1) % lines.length].audio) }}>
+        <b>Hachimi</b>{lines[turn % lines.length].text}
       </button>
       <div ref={box} className="guide" data-testid="guide" data-state={state} aria-hidden="true" />
     </>

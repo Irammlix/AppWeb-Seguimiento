@@ -3,6 +3,7 @@ import { Icon } from './icon'
 import { NavLink } from './nav-link'
 import { SettingsMenu } from './settings-menu'
 import { Sidebar } from './sidebar'
+import { AudioSettings } from './voice'
 
 export async function Nav() {
   const session = await getSession()
@@ -29,7 +30,7 @@ export async function Nav() {
           {me.role === 'capitana' && <NavLink href="/admin" className="item" title="Administración"><Icon name="shield" /><span>Administración</span></NavLink>}
         </>
       )}
-      <SettingsMenu />
+      <SettingsMenu><AudioSettings /></SettingsMenu>
     </Sidebar>
   )
 }

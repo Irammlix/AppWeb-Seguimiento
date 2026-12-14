@@ -131,6 +131,8 @@ export const ROUTES: Record<RouteId, { name: string; modules: string[] }> = {
 /** Nombre del módulo tal como se guarda en la base; coincide con public/modulos/<slug>.svg. */
 export const slug = (name: string) => name.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '')
 
+export const MODULE_NAMES: Record<string, string> = Object.fromEntries(Object.values(ROUTES).flatMap((r) => r.modules.map((m) => [slug(m), m])))
+
 /** El actual es el primer módulo de la ruta que falta (null si ya están todos). */
 export function routeProgress(route: RouteId, done: Set<string>): { current: number | null; done: number; total: number } {
   const slugs = ROUTES[route].modules.map(slug)
