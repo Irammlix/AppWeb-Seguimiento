@@ -54,7 +54,7 @@ describe('progressSignals', () => {
     expect(s.autonomy).toEqual({ current: null, previous: 100 })
   })
   it('huecos: categorías sin retos acumuladas', () =>
-    expect(progressSignals([reto()], [], 'ana', today).gaps).toEqual({ current: 9, previous: null }))
+    expect(progressSignals([reto()], [], 'ana', today).gaps).toEqual({ current: 5, previous: null }))
 })
 
 describe('monthSummary', () => {

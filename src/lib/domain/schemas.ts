@@ -24,7 +24,7 @@ export const recordSchema = z.object({
   category: z.enum(CATEGORIES),
   difficulty: opt(z.enum(DIFFICULTIES)),
   help: opt(z.enum(HELPS)),
-  evidence_url: httpsUrl,
+  evidence_url: opt(httpsUrl),
   done_on: isoDate.refine((d) => d <= todayLima(), 'La fecha no puede ser futura'),
   notes: opt(z.string().max(2000)),
   ctf_id: opt(z.uuid()),

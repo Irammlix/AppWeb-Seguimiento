@@ -1,4 +1,4 @@
-export const CATEGORIES = ['web', 'crypto', 'forense', 'reversing', 'pwn', 'osint', 'misc', 'logs_siem', 'respuesta_incidentes', 'malware'] as const
+export const CATEGORIES = ['web', 'crypto', 'forense', 'reversing', 'pwn', 'osint'] as const
 export const PLATFORMS = ['tryhackme', 'picoctf', 'portswigger', 'htb', 'rootme', 'cyberdefenders', 'btlo', 'ctf', 'otra'] as const
 export const DIFFICULTIES = ['facil', 'media', 'dificil', 'insana'] as const
 export const HELPS = ['sola', 'pistas', 'writeup'] as const
@@ -18,7 +18,7 @@ export const DIFFICULTY: Record<Difficulty, number> = { facil: 1, media: 2, difi
 export const HELP: Record<Help, number> = { sola: 1, pistas: 0.6, writeup: 0.3 }
 
 export const LABELS = {
-  category: { web: 'Web', crypto: 'Crypto', forense: 'Forense', reversing: 'Reversing', pwn: 'Pwn', osint: 'OSINT', misc: 'Misc', logs_siem: 'Logs y SIEM', respuesta_incidentes: 'Respuesta a incidentes', malware: 'Malware' },
+  category: { web: 'Web', crypto: 'Crypto', forense: 'Forense', reversing: 'Reversing', pwn: 'Pwn', osint: 'OSINT' },
   platform: { tryhackme: 'TryHackMe', picoctf: 'picoCTF', portswigger: 'PortSwigger', htb: 'Hack The Box', rootme: 'Root-Me', cyberdefenders: 'CyberDefenders', btlo: 'Blue Team Labs Online', ctf: 'Competencia (CTF)', otra: 'Otra' },
   difficulty: { facil: 'Fácil', media: 'Media', dificil: 'Difícil', insana: 'Insana' },
   help: { sola: 'Sola', pistas: 'Con pistas', writeup: 'Siguiendo un writeup' },

@@ -32,7 +32,7 @@ export default async function CtfPage({ params }: { params: Promise<{ id: string
       <ul className="list">
         {records?.map((r) => (
           <li key={r.id}>{r.name} <span className="muted">· {names.get(r.author_id)}</span>{' '}
-            <a href={r.evidence_url} target="_blank" rel="noopener noreferrer">Evidencia</a></li>
+            {r.evidence_url ? <a href={r.evidence_url} target="_blank" rel="noopener noreferrer">Evidencia</a> : <span className="muted">sin evidencia</span>}</li>
         ))}
       </ul>
       </section>

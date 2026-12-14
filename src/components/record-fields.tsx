@@ -16,7 +16,7 @@ export function RecordFields({ values = {}, ctfs }: { values?: RecordDefaults; c
       <label>Categoría<select name="category" defaultValue={values.category ?? 'web'}><Options values={CATEGORIES} labels={LABELS.category} /></select></label>
       <label>Dificultad<select name="difficulty" defaultValue={values.difficulty ?? ''}><option value="">—</option><Options values={DIFFICULTIES} labels={LABELS.difficulty} /></select></label>
       <label>Ayuda<select name="help" defaultValue={values.help ?? ''}><option value="">—</option><Options values={HELPS} labels={LABELS.help} /></select></label>
-      <label>Enlace de evidencia<input name="evidence_url" type="url" required maxLength={2048} placeholder="https://" defaultValue={values.evidence_url ?? ''} /></label>
+      <label>Enlace de evidencia (opcional)<input name="evidence_url" type="url" maxLength={2048} placeholder="https://" defaultValue={values.evidence_url ?? ''} /></label>
       <label>Fecha<input name="done_on" type="date" required max={todayLima()} defaultValue={values.done_on ?? todayLima()} /></label>
       <label>CTF (opcional)<select name="ctf_id" defaultValue={values.ctf_id ?? ''}><option value="">Ninguno</option>{ctfs.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}</select></label>
       <label>Notas<textarea name="notes" rows={3} maxLength={2000} defaultValue={values.notes ?? ''} /></label>

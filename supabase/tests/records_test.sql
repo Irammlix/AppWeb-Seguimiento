@@ -1,6 +1,6 @@
 begin;
 create extension if not exists pgtap with schema extensions;
-select plan(34);
+select plan(38);
 
 create function pg_temp.as_user(uid uuid, aal text default 'aal1') returns void language sql as $$
   select set_config('request.jwt.claims', json_build_object('sub', uid, 'role', 'authenticated', 'aal', aal)::text, true),
@@ -30,6 +30,10 @@ select throws_ok(pg_temp.reto('F2', '{"review_status":"revisado"}'), '42501', nu
 select throws_ok(pg_temp.reto('F3', '{"created_at":"2020-01-01"}'), '42501', null, 'no falsea la fecha de registro');
 select throws_ok(pg_temp.reto('  example '), '23505', null, 'no repite el reto');
 select lives_ok(pg_temp.reto('Sala', '{"kind":"avance","difficulty":null,"help":null}'), 'avance');
+select lives_ok(pg_temp.reto('SinEvidencia', '{"kind":"avance","difficulty":null,"help":null,"evidence_url":null}'), 'la evidencia es opcional');
+select throws_ok(pg_temp.reto('Ajena', '{"capture_path":"00000000-0000-0000-0000-0000000000b1/11111111-1111-1111-1111-111111111111.png"}'), '23514', null, 'no apunta a la captura de otra');
+select throws_ok(pg_temp.reto('Rara', '{"capture_path":"00000000-0000-0000-0000-0000000000a1/../x.png"}'), '23514', null, 'ruta de captura con forma fija');
+select lives_ok(pg_temp.reto('ConCaptura', '{"kind":"avance","difficulty":null,"help":null,"evidence_url":null,"capture_path":"00000000-0000-0000-0000-0000000000a1/11111111-1111-1111-1111-111111111111.png"}'), 'captura propia');
 select lives_ok(pg_temp.reto('Sala', '{"kind":"avance","difficulty":null,"help":null}'), 'avance repetido');
 select lives_ok(pg_temp.reto('Hoy', jsonb_build_object('done_on', (now() at time zone 'America/Lima')::date)), 'hoy en Lima');
 select throws_ok(pg_temp.reto('Futuro', jsonb_build_object('done_on', (now() at time zone 'America/Lima')::date + 1)), '23514', null, 'mañana no');
@@ -48,7 +52,7 @@ select lives_ok(pg_temp.reto('Flag', '{"platform":"ctf","ctf_id":"00000000-0000-
 reset role;
 
 select pg_temp.as_user('00000000-0000-0000-0000-0000000000b1');
-select is((select count(*)::int from public.records where author_id = '00000000-0000-0000-0000-0000000000a1'), 5, 'lee los de otra');
+select is((select count(*)::int from public.records where author_id = '00000000-0000-0000-0000-0000000000a1'), 7, 'lee los de otra');
 select is_empty($$ update public.records set notes = 'x' returning 1 $$, 'no edita ajenos');
 select is_empty($$ delete from public.records returning 1 $$, 'no borra ajenos');
 select lives_ok($$ update public.ctfs set place = 3, total_teams = 10 where name = 'CTF' $$, 'otra integrante edita el CTF');

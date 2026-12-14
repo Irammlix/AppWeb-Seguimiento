@@ -25,7 +25,7 @@ describe('mission', () => {
     expect(mission([], '2026-03-01')).toBe('Registra tu primer reto y empieza tu racha.')
   })
   it('pide la categoría principal con menos puntos', () => {
-    const all = (['web', 'crypto', 'forense', 'reversing', 'osint', 'misc'] as const).map((category) => rec('2026-02-28', { id: category, category }))
+    const all = (['web', 'crypto', 'forense', 'reversing', 'osint'] as const).map((category) => rec('2026-02-28', { id: category, category }))
     expect(mission(all, '2026-03-01')).toBe('Resuelve 1 reto de Pwn y mantén tu racha.')
   })
   it('si hoy ya hay registro, felicita', () => {

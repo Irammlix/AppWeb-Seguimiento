@@ -4,15 +4,13 @@ import { Guide } from '@/components/guide'
 import { SignalCards } from '@/components/signals'
 import { SkillBars } from '@/components/skill-bars'
 import { getUpcomingEvents } from '@/lib/ctftime'
-import { CATEGORIES, LABELS } from '@/lib/domain/constants'
+import { LABELS } from '@/lib/domain/constants'
 import { todayLima } from '@/lib/domain/dates'
 import { daysUntil, mission, streak } from '@/lib/domain/guide'
 import { monthSummary, progressSignals } from '@/lib/domain/progress'
 import { skillMap } from '@/lib/domain/skill-map'
 import { loadTeamData } from '@/lib/queries'
 import { requireMember } from '@/lib/session'
-
-const BLUE_TEAM: string[] = ['logs_siem', 'respuesta_incidentes', 'malware']
 
 export default async function HomePage() {
   const me = await requireMember()
@@ -28,8 +26,6 @@ export default async function HomePage() {
   const next = upcoming.ok ? upcoming.events[0] : undefined
   const { current: alone, previous: before } = signals.autonomy
   const map = skillMap(mine)
-  // Las categorías de blue team aparecen cuando ya hay algo en ellas.
-  const shown = CATEGORIES.filter((c) => !BLUE_TEAM.includes(c) || map[c] > 0)
   const task = mission(mine, today)
   const lines = [
     doneToday ? 'Hoy cumpliste. Así se entrena.' : 'Así que hoy vienes a entrenar. Demuéstramelo.',
@@ -65,7 +61,7 @@ export default async function HomePage() {
       </div>
       <section className="panel">
         <h2>Mis habilidades</h2>
-        <SkillBars values={map} only={shown} />
+        <SkillBars values={map} />
       </section>
       <section className="panel">
         <h2>Mi actividad</h2>

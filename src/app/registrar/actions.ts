@@ -14,7 +14,7 @@ function parse(data: FormData) {
   if (!parsed.success) return { error: parsed.error.issues[0].message }
   const r = parsed.data
   // Los campos opcionales vacíos se guardan como null (también al editar).
-  return { row: { ...r, difficulty: r.difficulty ?? null, help: r.help ?? null, notes: r.notes ?? null, ctf_id: r.ctf_id ?? null } }
+  return { row: { ...r, evidence_url: r.evidence_url ?? null, difficulty: r.difficulty ?? null, help: r.help ?? null, notes: r.notes ?? null, ctf_id: r.ctf_id ?? null } }
 }
 
 const message = (code: string) => (code === '23505' ? 'Ya registraste este reto.' : FAILED)

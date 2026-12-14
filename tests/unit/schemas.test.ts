@@ -12,6 +12,12 @@ describe('recordSchema', () => {
   it.each(['http://example.com', 'javascript:alert(1)', 'https://u:p@example.com', 'no-es-url', 'https://a b.com'])(
     'rechaza el enlace %s', (url) => expect(recordSchema.safeParse({ ...base, evidence_url: url }).success).toBe(false))
 
+  it.each([undefined, ''])('la evidencia es opcional (%o)', (evidence_url) =>
+    expect(recordSchema.safeParse({ ...base, evidence_url }).success).toBe(true))
+
+  it.each(['misc', 'logs_siem', 'respuesta_incidentes', 'malware'])('rechaza la categoría retirada %s', (category) =>
+    expect(recordSchema.safeParse({ ...base, category }).success).toBe(false))
+
   it('exige dificultad y ayuda en un reto', () => {
     expect(recordSchema.safeParse({ ...base, difficulty: undefined }).success).toBe(false)
     expect(recordSchema.safeParse({ ...base, help: undefined }).success).toBe(false)

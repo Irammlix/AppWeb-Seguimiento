@@ -6,7 +6,7 @@ import { ActionForm } from './action-form'
 import { ConfirmButton } from './confirm-button'
 
 export type ListedRecord = RecordRow & {
-  evidence_url: string; notes: string | null; review_status: (typeof REVIEW)[number]; review_comment: string | null; version: number
+  evidence_url: string | null; notes: string | null; review_status: (typeof REVIEW)[number]; review_comment: string | null; version: number
 }
 
 export function RecordCard({ record: r, author, own, captain }: { record: ListedRecord; author: string; own: boolean; captain: boolean }) {
@@ -19,7 +19,9 @@ export function RecordCard({ record: r, author, own, captain }: { record: Listed
       </div>
       {r.notes && <p>{r.notes}</p>}
       <p>
-        <a href={r.evidence_url} target="_blank" rel="noopener noreferrer">Evidencia</a>
+        {r.evidence_url
+          ? <a href={r.evidence_url} target="_blank" rel="noopener noreferrer">Evidencia</a>
+          : <span className="muted">sin evidencia</span>}
         {' · '}<span>{LABELS.review[r.review_status]}</span>
       </p>
       {r.review_comment && <p className="error">{r.review_comment}</p>}
