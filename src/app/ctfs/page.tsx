@@ -1,57 +1,100 @@
 import Link from 'next/link'
-import { ActionForm } from '@/components/action-form'
-import { CtfFields } from '@/components/ctf-fields'
+import { CtfDialog } from '@/components/ctf-dialog'
 import { getUpcomingEvents } from '@/lib/ctftime'
+import { monthGrid, readMonth, shiftMonth } from '@/lib/domain/calendar'
 import { LABELS, type Format } from '@/lib/domain/constants'
+import { todayLima } from '@/lib/domain/dates'
 import { requireMember } from '@/lib/session'
 import { createClient } from '@/lib/supabase/server'
-import { addFromCtftime, saveCtf } from './actions'
+import { addFromCtftime } from './actions'
 
-export default async function CtfsPage() {
+const WEEK = ['lun', 'mar', 'mié', 'jue', 'vie', 'sáb', 'dom']
+const show = (date: string, options: Intl.DateTimeFormatOptions) =>
+  new Intl.DateTimeFormat('es', { ...options, timeZone: 'UTC' }).format(new Date(`${date}T00:00:00Z`))
+const long = (date: string) => show(date, { day: 'numeric', month: 'long' })
+
+export default async function CtfsPage({ searchParams }: PageProps<'/ctfs'>) {
   await requireMember()
   const supabase = await createClient()
-  const [{ data: ctfs }, upcoming] = await Promise.all([
-    supabase.from('ctfs').select('id, name, starts_on, format, place, total_teams, ctftime_id').order('starts_on', { ascending: false }),
+  const [{ data, error }, upcoming] = await Promise.all([
+    supabase.from('ctfs').select('id, name, starts_on, ends_on, format, place, total_teams, ctftime_id').order('starts_on', { ascending: false }),
     getUpcomingEvents(),
   ])
-  const added = new Set(ctfs?.map((c) => c.ctftime_id))
+  if (error) throw new Error('No se pudieron cargar los CTFs')
+  const today = todayLima()
+  const month = readMonth((await searchParams).mes, today)
+  const added = new Set(data.map((c) => c.ctftime_id))
+  const external = upcoming.ok ? upcoming.events.filter((e) => !added.has(e.id)) : []
+  const played = data.filter((c) => c.ends_on < today)
+
   return (
     <>
-      <h1>CTFs</h1>
+      <div className="title">
+        <h1>CTFs</h1>
+        <CtfDialog label="+ Registrar CTF" />
+      </div>
       <section className="panel">
-      <h2>Nuestros CTFs</h2>
-      {!ctfs?.length && <p className="muted">Todavía no hay CTFs.</p>}
-      <ul className="list">
-        {ctfs?.map((c) => (
-          <li key={c.id}>
-            <Link href={`/ctfs/${c.id}`}>{c.name}</Link>
-            <span className="muted"> · {c.starts_on} · {LABELS.format[c.format as Format]}{c.place && ` · puesto ${c.place}${c.total_teams ? ` de ${c.total_teams}` : ''}`}</span>
-          </li>
-        ))}
-      </ul>
+        <div className="title">
+          <h2 className="month">{show(`${month}-01`, { month: 'long', year: 'numeric' })}</h2>
+          <span className="arrows">
+            <Link className="button" href={`/ctfs?mes=${shiftMonth(month, -1)}`} aria-label="Mes anterior" scroll={false}>‹</Link>
+            <Link className="button" href={`/ctfs?mes=${shiftMonth(month, 1)}`} aria-label="Mes siguiente" scroll={false}>›</Link>
+          </span>
+        </div>
+        <div className="muted">Rojo: por jugar. Dorado: jugado. Azul: en CTFtime, sin añadir.</div>
+        <div className="calendar">
+          {WEEK.map((d) => <span key={d} className="muted">{d}</span>)}
+          {monthGrid(month).map(({ date, inMonth }) => {
+            const ours = inMonth ? data.find((c) => c.starts_on <= date && date <= c.ends_on) : undefined
+            const other = inMonth && !ours ? external.find((e) => e.startsOn === date) : undefined
+            const state = ours ? (ours.ends_on < today ? 'played' : 'coming') : other ? 'external' : ''
+            return (
+              <div key={date} className={`day ${state} ${inMonth ? '' : 'outside'} ${date === today ? 'today-cell' : ''}`}>
+                <span>{Number(date.slice(8))}</span>
+                {ours && <Link href={`/ctfs/${ours.id}`} aria-label={`${ours.name}, ${long(date)}`}>{ours.name}</Link>}
+                {other && (
+                  <form action={addFromCtftime}>
+                    <input type="hidden" name="event" value={other.id} />
+                    <button aria-label={`Añadir ${other.name}`} title={`Añadir ${other.name}`}>{other.name}</button>
+                  </form>
+                )}
+              </div>
+            )
+          })}
+        </div>
       </section>
-      <section className="panel">
-      <h2>Añadir a mano</h2>
-      <ActionForm action={saveCtf} label="Nuevo CTF" className="grid"><CtfFields /></ActionForm>
-      </section>
-      <section className="panel">
-      <h2>Próximos en CTFtime</h2>
-      {!upcoming.ok && <p className="muted">CTFtime no responde ahora. Puedes añadir el CTF a mano.</p>}
-      <ul className="list">
-        {upcoming.ok && upcoming.events.map((e) => (
-          <li key={e.id}>
-            <a href={e.url} target="_blank" rel="noopener noreferrer">{e.name}</a>
-            <span className="muted"> · {e.startsOn} · {LABELS.format[e.format]}</span>{' '}
-            {added.has(e.id) ? <span className="ok">Añadido</span> : (
-              <form action={addFromCtftime} style={{ display: 'inline' }}>
+      <div className="pair">
+        <section className="panel">
+          <h2>Próximos en CTFtime</h2>
+          <div className="muted">Se traen solos. Añade los que van a jugar.</div>
+          {!upcoming.ok && <p className="muted">CTFtime no responde ahora. Puedes registrar el CTF a mano.</p>}
+          {external.slice(0, 5).map((e) => (
+            <div key={e.id} className="ctf-card">
+              <div>
+                <a href={e.url} target="_blank" rel="noopener noreferrer">{e.name}</a>
+                <div className="muted">{long(e.startsOn)}, {LABELS.format[e.format]}</div>
+              </div>
+              <form action={addFromCtftime}>
                 <input type="hidden" name="event" value={e.id} />
                 <button className="secondary">Añadir</button>
               </form>
-            )}
-          </li>
-        ))}
-      </ul>
-      </section>
+            </div>
+          ))}
+        </section>
+        <section className="panel">
+          <h2>Nuestros resultados</h2>
+          {!played.length && <p className="muted">Todavía no hay CTFs jugados.</p>}
+          {played.map((c) => (
+            <div key={c.id} className="ctf-card played">
+              <div>
+                <Link href={`/ctfs/${c.id}`}>{c.name}</Link>
+                <div className="muted">{long(c.starts_on)}, {LABELS.format[c.format as Format]}</div>
+              </div>
+              {c.place && <div className="place"><b>{c.place}.º</b>{c.total_teams && <span className="muted">de {c.total_teams}</span>}</div>}
+            </div>
+          ))}
+        </section>
+      </div>
     </>
   )
 }

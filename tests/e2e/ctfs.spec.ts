@@ -6,6 +6,7 @@ test('crear CTF, participantes, resultado y reto; y un simulacro', async ({ page
   await loginMember(page, bea.email)
   const name = `CTF ${Date.now()}`
   await page.goto('/ctfs')
+  await page.getByRole('button', { name: '+ Registrar CTF' }).click()
   const create = page.getByRole('form', { name: 'Nuevo CTF' })
   await create.getByLabel('Nombre del CTF').fill(name)
   await create.getByLabel('Inicio').fill('2026-01-10')
@@ -36,6 +37,7 @@ test('crear CTF, participantes, resultado y reto; y un simulacro', async ({ page
   await expect(page.getByText('Flag 1')).toBeVisible()
 
   await page.goto('/ctfs')
+  await page.getByRole('button', { name: '+ Registrar CTF' }).click()
   const again = page.getByRole('form', { name: 'Nuevo CTF' })
   await again.getByLabel('Nombre del CTF').fill(`Simulacro ${Date.now()}`)
   await again.getByLabel('Inicio').fill('2026-02-01')

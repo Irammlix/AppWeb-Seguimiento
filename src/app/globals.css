@@ -215,3 +215,35 @@ ol.list li { padding: 0; border: 0; }
   .rank { grid-template-columns: 18px 36px minmax(0, 1fr) 56px; }
   .rank .streak { display: none; }
 }
+/* El botón del menú va al costado del título */
+@media (max-width: 900px) {
+  .app { position: relative; }
+  .open-menu { position: absolute; left: .75rem; top: .75rem; width: 2.75rem; height: 2.75rem; }
+  .app:has(> nav) main > h1:first-child, .app:has(> nav) main > .title:first-child h1 { margin: 0; padding-left: 3.5rem; min-height: 2.75rem; line-height: 2.75rem; }
+  .app:has(> nav) main:not(:has(> h1:first-child, > .title:first-child)) { padding-top: 3.5rem; }
+}
+/* Calendario de CTFs */
+.month::first-letter { text-transform: uppercase; }
+.arrows { display: flex; gap: .4rem; }
+.calendar { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 6px; margin-top: .75rem; }
+.calendar > span { font-size: 12px; }
+.day { min-height: 78px; min-width: 0; border: 1px solid transparent; border-radius: 10px; background: #ffffff08; padding: 6px; font-size: 12px; display: flex; flex-direction: column; gap: 4px; }
+.day.coming { background: #e6394630; border-color: #e63946; }
+.day.played { background: #f2c14e22; border-color: var(--gold); }
+.day.external { background: #27345e55; border: 1px dashed #8ea2e8; }
+.day.outside { opacity: .35; }
+.day.today-cell { outline: 2px solid var(--cream); }
+.day a, .day button { display: block; width: 100%; font-size: 11px; font-weight: 700; line-height: 1.3; padding: 3px 4px; border-radius: 6px; text-align: left; overflow-wrap: anywhere; color: var(--text); background: #0d1328; border: 0; text-decoration: none; }
+.pair { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 20rem), 1fr)); gap: .75rem; align-items: start; }
+.ctf-card { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: .75rem; align-items: center; padding: .65rem; margin-top: .5rem; border-radius: 10px; background: #ffffff08; border-left: 4px solid #8ea2e8; overflow-wrap: anywhere; }
+.ctf-card.played { border-left-color: var(--gold); }
+.place { display: grid; justify-items: center; }
+.place b { font-size: 26px; color: var(--gold); }
+@media (max-width: 700px) {
+  .calendar { gap: 3px; }
+  .day { min-height: 52px; padding: 3px; }
+  .day a, .day button { height: 24px; min-height: 0; padding: 0; font-size: 0; }
+  .day.coming a { background: #e63946; }
+  .day.played a { background: var(--gold); }
+  .day.external button { background: #8ea2e8; }
+}

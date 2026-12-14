@@ -25,7 +25,7 @@ export default async function SquadPage() {
   ]]))
   const goal = teamGoal(records, today)
   const missing = goal.goal - goal.done
-  const events = activity(records, modules).slice(0, 8)
+  const events = activity(records, modules).slice(0, 5)
 
   return (
     <>
