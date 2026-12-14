@@ -3,14 +3,16 @@ import { revalidatePath } from 'next/cache'
 import { z } from 'zod'
 import type { FormState } from '@/components/action-form'
 import { REVIEW } from '@/lib/domain/constants'
+import { removeCapture } from '@/lib/evidence-store'
 import { requireCaptain, requireMember } from '@/lib/session'
 import { createClient } from '@/lib/supabase/server'
 
 export async function deleteRecord(data: FormData) {
   await requireMember()
   const supabase = await createClient()
-  const { error } = await supabase.from('records').delete().eq('id', z.uuid().parse(data.get('id')))
+  const { data: deleted, error } = await supabase.from('records').delete().eq('id', z.uuid().parse(data.get('id'))).select('capture_path')
   if (error) throw new Error('No se pudo borrar')
+  await removeCapture(supabase, deleted[0]?.capture_path)
   revalidatePath('/', 'layout')
 }
 

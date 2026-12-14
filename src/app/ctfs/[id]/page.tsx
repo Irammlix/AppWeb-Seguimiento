@@ -17,7 +17,7 @@ export default async function CtfPage({ params }: { params: Promise<{ id: string
     supabase.from('ctfs').select('*').eq('id', id).maybeSingle(),
     supabase.from('ctf_participants').select('member_id').eq('ctf_id', id),
     supabase.from('profiles').select('id, display_name, active').order('display_name'),
-    supabase.from('records').select('id, name, author_id, evidence_url').eq('ctf_id', id).order('name'),
+    supabase.from('records').select('id, name, author_id, evidence_url, capture_path').eq('ctf_id', id).order('name'),
   ])
   if (!ctf) notFound()
   const joined = new Set(participants?.map((p) => p.member_id))
@@ -32,7 +32,7 @@ export default async function CtfPage({ params }: { params: Promise<{ id: string
       <ul className="list">
         {records?.map((r) => (
           <li key={r.id}>{r.name} <span className="muted">· {names.get(r.author_id)}</span>{' '}
-            {r.evidence_url ? <a href={r.evidence_url} target="_blank" rel="noopener noreferrer">Evidencia</a> : <span className="muted">sin evidencia</span>}</li>
+            {r.evidence_url && <a href={r.evidence_url} target="_blank" rel="noopener noreferrer">Evidencia</a>}{r.capture_path && <> <a href={`/evidencia/reto/${r.id}`} target="_blank" rel="noopener noreferrer">Ver captura</a></>}{!r.evidence_url && !r.capture_path && <span className="muted">sin evidencia</span>}</li>
         ))}
       </ul>
       </section>

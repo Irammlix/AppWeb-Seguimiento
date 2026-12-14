@@ -11,7 +11,7 @@ export default async function PathPage({ searchParams }: PageProps<'/camino'>) {
   const route = isRoute(ruta) ? ruta : me.route ?? 'cjca'
   const supabase = await createClient()
   const [progress, team] = await Promise.all([
-    supabase.from('module_progress').select('module, done_on, evidence_url').eq('member_id', me.id),
+    supabase.from('module_progress').select('id, module, done_on, evidence_url, capture_path').eq('member_id', me.id),
     supabase.from('profiles').select('id, display_name, username, route, has_avatar').eq('active', true).order('display_name'),
   ])
   if (progress.error || team.error) throw new Error('No se pudo cargar tu camino')

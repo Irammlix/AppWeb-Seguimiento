@@ -5,9 +5,10 @@ import { chooseRoute, completeModule, undoModule } from '@/app/camino/actions'
 import { HELPS, LABELS } from '@/lib/domain/constants'
 import { ROUTE_IDS, ROUTES, routeProgress, slug, type RouteId } from '@/lib/domain/routes'
 import { ActionForm } from './action-form'
+import { CaptureInput } from './capture-input'
 import { ConfirmButton } from './confirm-button'
 
-type Done = { module: string; done_on: string; evidence_url: string | null }
+type Done = { id: string; module: string; done_on: string; evidence_url: string | null; capture_path: string | null }
 
 const icon = (name: string) => ({ backgroundImage: `url(/modulos/${slug(name)}.svg)` })
 
@@ -85,9 +86,9 @@ function Detail({ route, name, state, record, finished }: {
           <>
             <p className="muted">Terminado el {record.done_on}.</p>
             <div className="row">
-              {record.evidence_url
-                ? <a className="button" href={record.evidence_url} target="_blank" rel="noopener noreferrer">Ver evidencia</a>
-                : <span className="muted">sin evidencia</span>}
+              {record.evidence_url && <a className="button" href={record.evidence_url} target="_blank" rel="noopener noreferrer">Ver evidencia</a>}
+              {record.capture_path && <a className="button" href={`/evidencia/modulo/${record.id}`} target="_blank" rel="noopener noreferrer">Ver captura</a>}
+              {!record.evidence_url && !record.capture_path && <span className="muted">sin evidencia</span>}
               <form action={undoModule}>
                 <input type="hidden" name="module" value={record.module} />
                 <ConfirmButton message={`¿Quitar la marca de "${name}"?`}>Quitar marca</ConfirmButton>
@@ -108,6 +109,7 @@ function Detail({ route, name, state, record, finished }: {
                 <input type="hidden" name="route" value={route} />
                 <input type="hidden" name="module" value={slug(name)} />
                 <label>Enlace de evidencia (opcional)<input name="evidence_url" type="url" maxLength={2048} placeholder="https://" /></label>
+                <CaptureInput />
                 <label>Ayuda usada<select name="help" defaultValue=""><option value="">—</option>{HELPS.map((h) => <option key={h} value={h}>{LABELS.help[h]}</option>)}</select></label>
                 <button>Guardar</button>
               </ActionForm>

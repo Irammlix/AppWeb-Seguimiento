@@ -19,9 +19,10 @@ export function RecordCard({ record: r, author, own, captain }: { record: Listed
       </div>
       {r.notes && <p>{r.notes}</p>}
       <p>
-        {r.evidence_url
-          ? <a href={r.evidence_url} target="_blank" rel="noopener noreferrer">Evidencia</a>
-          : <span className="muted">sin evidencia</span>}
+        {r.evidence_url && <a href={r.evidence_url} target="_blank" rel="noopener noreferrer">Evidencia</a>}
+        {r.evidence_url && r.capture_path && ' · '}
+        {r.capture_path && <a href={`/evidencia/reto/${r.id}`} target="_blank" rel="noopener noreferrer">Ver captura</a>}
+        {!r.evidence_url && !r.capture_path && <span className="muted">sin evidencia</span>}
         {' · '}<span>{LABELS.review[r.review_status]}</span>
       </p>
       {r.review_comment && <p className="error">{r.review_comment}</p>}

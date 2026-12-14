@@ -174,3 +174,5 @@ dialog .grid input, dialog .grid select { width: 100%; }
   .map li:not(.end)::after { display: block; left: 28px; right: auto; top: 34px; width: 0; height: 100%; border-width: 0 0 0 4px; border-style: dashed; }
   .map li.done:not(.end)::after { border-style: solid; }
 }
+.check { display: flex; align-items: center; gap: .5rem; }
+.check input { width: auto; }

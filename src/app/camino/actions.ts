@@ -6,6 +6,7 @@ import { HELPS } from '@/lib/domain/constants'
 import { todayLima } from '@/lib/domain/dates'
 import { ROUTE_IDS, ROUTES, routeProgress, slug } from '@/lib/domain/routes'
 import { httpsUrl } from '@/lib/domain/schemas'
+import { removeCapture, storeCapture } from '@/lib/evidence-store'
 import { requireMember } from '@/lib/session'
 import { createClient } from '@/lib/supabase/server'
 
@@ -44,9 +45,14 @@ export async function completeModule(_: FormState, data: FormData): Promise<Form
   // Solo se marca el módulo que toca en esa ruta: nadie se salta pasos.
   const { current } = routeProgress(route, done)
   if (current === null || slug(ROUTES[route].modules[current]) !== module) return { error: 'Ese módulo todavía no toca.' }
+  const capture = await storeCapture(supabase, me.id, data)
+  if (capture.error) return { error: capture.error }
   const { error } = await supabase.from('module_progress')
-    .insert({ module, help: help ?? null, evidence_url: evidence_url ?? null, done_on: todayLima() })
-  if (error) return { error: error.code === '23505' ? MARKED : FAILED }
+    .insert({ module, help: help ?? null, evidence_url: evidence_url ?? null, capture_path: capture.path ?? null, done_on: todayLima() })
+  if (error) {
+    await removeCapture(supabase, capture.path)
+    return { error: error.code === '23505' ? MARKED : FAILED }
+  }
   revalidatePath('/', 'layout')
   return {}
 }
@@ -54,8 +60,9 @@ export async function completeModule(_: FormState, data: FormData): Promise<Form
 export async function undoModule(data: FormData) {
   const me = await requireMember()
   const supabase = await createClient()
-  const { error } = await supabase.from('module_progress').delete()
-    .eq('member_id', me.id).eq('module', z.string().max(80).parse(data.get('module')))
+  const { data: deleted, error } = await supabase.from('module_progress').delete()
+    .eq('member_id', me.id).eq('module', z.string().max(80).parse(data.get('module'))).select('capture_path')
   if (error) throw new Error('No se pudo quitar la marca')
+  await removeCapture(supabase, deleted[0]?.capture_path)
   revalidatePath('/', 'layout')
 }
