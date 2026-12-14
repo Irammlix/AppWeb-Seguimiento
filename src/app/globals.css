@@ -174,12 +174,6 @@ dialog .grid input, dialog .grid select { width: 100%; }
   .map li:not(.end)::after { display: block; left: 28px; right: auto; top: 34px; width: 0; height: 100%; border-width: 0 0 0 4px; border-style: dashed; }
   .map li.done:not(.end)::after { border-style: solid; }
 }
-.see-more { display: none; }
-@media (max-width: 900px), (max-height: 800px) {
-  .map.short li.more { display: none; }
-  .map.short li.edge::after { display: none; }
-  .see-more { display: block; margin: .25rem auto .5rem; }
-}
 .check { display: flex; align-items: center; gap: .5rem; }
 .check input { width: auto; }
 /* Escuadrón */
