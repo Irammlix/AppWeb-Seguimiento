@@ -1,6 +1,6 @@
 begin;
 create extension if not exists pgtap with schema extensions;
-select plan(32);
+select plan(33);
 
 create function pg_temp.as_user(uid uuid, aal text default 'aal1') returns void language sql as $$
   select set_config('request.jwt.claims', json_build_object('sub', uid, 'role', 'authenticated', 'aal', aal)::text, true),
@@ -35,7 +35,7 @@ select lives_ok(pg_temp.reto('Hoy', jsonb_build_object('done_on', (now() at time
 select throws_ok(pg_temp.reto('Futuro', jsonb_build_object('done_on', (now() at time zone 'America/Lima')::date + 1)), '23514', null, 'mañana no');
 select throws_ok(pg_temp.reto('Http', '{"evidence_url":"http://example.com"}'), '23514', null, 'solo https');
 select throws_ok(pg_temp.reto('SinDif', '{"difficulty":null}'), '23514', null, 'reto sin dificultad');
-select throws_ok($$ select public.review_record((select id from public.records where name = 'Example'), 'revisado', null) $$, '42501', null, 'integrante no revisa');
+select throws_ok($$ select public.review_record((select id from public.records where name = 'Example'), 'revisado', null, 1) $, '42501', null, 'integrante no revisa');
 
 select lives_ok($$ insert into public.ctfs (id, name, starts_on, ends_on, format) values ('00000000-0000-0000-0000-00000000f001','CTF','2026-01-01','2026-01-02','jeopardy') $$, 'crea CTF sin resultado');
 select throws_ok($$ insert into public.ctfs (name, starts_on, ends_on, format, place, total_teams) values ('x','2026-01-01','2026-01-02','jeopardy',5,4) $$, '23514', null, 'puesto mayor que total');
@@ -56,7 +56,8 @@ reset role;
 
 select pg_temp.as_user('00000000-0000-0000-0000-0000000000c1', 'aal2');
 select is_empty($$ update public.records set notes = 'x' returning 1 $$, 'capitana no edita ajenos');
-select lives_ok($$ select public.review_record((select id from public.records where name = 'Example'), 'observado', 'revisa el enlace') $$, 'capitana revisa');
+select throws_ok($ select public.review_record((select id from public.records where name = 'Example'), 'revisado', null, 0) $, 'P0001', null, 'no revisa una versión que ya cambió');
+select lives_ok($ select public.review_record((select id from public.records where name = 'Example'), 'observado', 'revisa el enlace', 1) $, 'capitana revisa');
 select throws_ok($$ delete from public.ctfs where name = 'CTF' $$, '23503', null, 'no se borra un CTF con registros');
 reset role;
 

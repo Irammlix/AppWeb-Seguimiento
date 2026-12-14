@@ -41,6 +41,7 @@ create table public.records (
   review_comment text check (char_length(review_comment) <= 500),
   reviewed_by uuid references public.profiles (id),
   reviewed_at timestamptz,
+  version integer not null default 1, -- sube con cada cambio de contenido
   created_at timestamptz not null default now(),
   check (kind <> 'reto' or (difficulty is not null and help is not null))
 );
@@ -62,6 +63,7 @@ begin
      is distinct from
      (old.kind, old.platform, old.name, old.category, old.difficulty, old.help, old.evidence_url, old.done_on, old.notes, old.ctf_id)
   then
+    new.version := old.version + 1;
     new.review_status := 'sin_revisar';
     new.review_comment := null;
     new.reviewed_by := null;
@@ -80,7 +82,7 @@ create trigger ctfs_audit after insert or update or delete on public.ctfs
 create trigger ctf_participants_audit after insert or update or delete on public.ctf_participants
   for each row execute function app.audit();
 
-create function public.review_record(record_id uuid, status text, comment text) returns void
+create function public.review_record(record_id uuid, status text, comment text, seen_version integer) returns void
 language plpgsql security definer set search_path = '' as $$
 begin
   if not app.is_captain() then
@@ -88,11 +90,14 @@ begin
   end if;
   update public.records
   set review_status = status, review_comment = nullif(btrim(comment), ''), reviewed_by = auth.uid(), reviewed_at = now()
-  where id = record_id;
+  where id = record_id and version = seen_version;
+  if not found then
+    raise exception 'El registro cambió. Recárgalo antes de revisarlo' using errcode = 'P0001';
+  end if;
 end
 $$;
-revoke all on function public.review_record(uuid, text, text) from public, anon;
-grant execute on function public.review_record(uuid, text, text) to authenticated;
+revoke all on function public.review_record(uuid, text, text, integer) from public, anon;
+grant execute on function public.review_record(uuid, text, text, integer) to authenticated;
 
 alter table public.ctfs enable row level security;
 alter table public.ctf_participants enable row level security;
