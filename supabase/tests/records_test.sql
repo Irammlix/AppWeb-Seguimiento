@@ -1,6 +1,6 @@
 begin;
 create extension if not exists pgtap with schema extensions;
-select plan(33);
+select plan(34);
 
 create function pg_temp.as_user(uid uuid, aal text default 'aal1') returns void language sql as $$
   select set_config('request.jwt.claims', json_build_object('sub', uid, 'role', 'authenticated', 'aal', aal)::text, true),
@@ -38,6 +38,7 @@ select throws_ok(pg_temp.reto('SinDif', '{"difficulty":null}'), '23514', null, '
 select throws_ok($$ select public.review_record((select id from public.records where name = 'Example'), 'revisado', null, 1) $$, '42501', null, 'integrante no revisa');
 
 select lives_ok($$ insert into public.ctfs (id, name, starts_on, ends_on, format) values ('00000000-0000-0000-0000-00000000f001','CTF','2026-01-01','2026-01-02','jeopardy') $$, 'crea CTF sin resultado');
+select throws_ok($$ insert into public.ctfs (name, starts_on, ends_on, format, ctftime_id) values ('e','2026-01-01','2026-01-02','jeopardy',7), ('e','2026-01-01','2026-01-02','jeopardy',7) $$, '23505', null, 'un evento de CTFtime no se duplica');
 select throws_ok($$ insert into public.ctfs (name, starts_on, ends_on, format, place, total_teams) values ('x','2026-01-01','2026-01-02','jeopardy',5,4) $$, '23514', null, 'puesto mayor que total');
 select throws_ok($$ insert into public.ctfs (name, starts_on, ends_on, format, place) values ('x','2026-01-01','2026-01-02','jeopardy',0) $$, '23514', null, 'puesto cero');
 select throws_ok($$ insert into public.ctfs (name, starts_on, ends_on, format) values ('x','2026-01-02','2026-01-01','jeopardy') $$, '23514', null, 'fin antes del inicio');
@@ -47,7 +48,7 @@ select lives_ok(pg_temp.reto('Flag', '{"platform":"ctf","ctf_id":"00000000-0000-
 reset role;
 
 select pg_temp.as_user('00000000-0000-0000-0000-0000000000b1');
-select is((select count(*)::int from public.records), 5, 'lee los de otra');
+select is((select count(*)::int from public.records where author_id = '00000000-0000-0000-0000-0000000000a1'), 5, 'lee los de otra');
 select is_empty($$ update public.records set notes = 'x' returning 1 $$, 'no edita ajenos');
 select is_empty($$ delete from public.records returning 1 $$, 'no borra ajenos');
 select lives_ok($$ update public.ctfs set place = 3, total_teams = 10 where name = 'CTF' $$, 'otra integrante edita el CTF');

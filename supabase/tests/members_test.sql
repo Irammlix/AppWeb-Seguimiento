@@ -22,7 +22,7 @@ select throws_ok('select * from public.audit_log', '42501', null, 'anon no lee e
 reset role;
 
 select pg_temp.as_user('00000000-0000-0000-0000-0000000000a1');
-select is((select count(*)::int from public.profiles), 4, 'integrante ve todos los perfiles');
+select is((select count(*)::int from public.profiles where id::text like '00000000-0000-0000-0000-0000000000%'), 4, 'integrante ve todos los perfiles');
 select lives_ok($$ update public.profiles set display_name = 'Ana 2', primary_specialty = 'forense' where id = '00000000-0000-0000-0000-0000000000a1' $$, 'cambia su nombre y especialidad');
 select throws_ok($$ update public.profiles set role = 'capitana' where id = '00000000-0000-0000-0000-0000000000a1' $$, '42501', null, 'no cambia su rol');
 select throws_ok($$ update public.profiles set active = true where id = '00000000-0000-0000-0000-0000000000a1' $$, '42501', null, 'no cambia active');
