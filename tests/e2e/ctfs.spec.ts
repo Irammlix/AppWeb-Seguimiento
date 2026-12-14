@@ -33,7 +33,7 @@ test('crear CTF, participantes, resultado y reto; y un simulacro', async ({ page
   await page.getByLabel('Enlace de evidencia').fill('https://example.com/w')
   await page.getByRole('button', { name: 'Guardar' }).click()
   await page.goto('/ctfs')
-  await page.getByRole('link', { name }).click()
+  await page.locator('.ctf-card', { hasText: name }).getByRole('link', { name: 'Ver retos' }).click()
   await expect(page.getByText('Flag 1')).toBeVisible()
 
   await page.goto('/ctfs')

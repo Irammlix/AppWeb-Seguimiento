@@ -7,7 +7,7 @@ const subscribe = (listener: () => void) => { listeners.add(listener); return ()
 // El navegador puede tener el almacenamiento bloqueado: entonces simplemente no se recuerda.
 const readFolded = () => { try { return localStorage.getItem(KEY) === 'plegado' } catch { return false } }
 
-/** Barra lateral: se pliega en computadora y es un cajón hasta 900 px. */
+/** Barra lateral: se pliega en computadora y es un cajón hasta 700 px. */
 export function Sidebar({ children }: { children: React.ReactNode }) {
   const folded = useSyncExternalStore(subscribe, readFolded, () => false)
   const [open, setOpen] = useState(false)
@@ -20,7 +20,7 @@ export function Sidebar({ children }: { children: React.ReactNode }) {
     const back = opener.current
     main?.setAttribute('inert', '')
     toggle.current?.focus()
-    const wide = matchMedia('(min-width: 901px)')
+    const wide = matchMedia('(min-width: 701px)')
     const close = () => setOpen(false)
     // Con Ajustes abierto, Escape cierra primero esa ventana.
     const key = (e: KeyboardEvent) => { if (e.key === 'Escape' && !document.querySelector(':popover-open')) close() }
@@ -35,7 +35,7 @@ export function Sidebar({ children }: { children: React.ReactNode }) {
   }, [open])
 
   function press() {
-    if (!matchMedia('(min-width: 901px)').matches) return setOpen(false)
+    if (!matchMedia('(min-width: 701px)').matches) return setOpen(false)
     try { localStorage.setItem(KEY, folded ? '' : 'plegado') } catch { return }
     listeners.forEach((listener) => listener())
   }

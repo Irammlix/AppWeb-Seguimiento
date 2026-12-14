@@ -1,9 +1,11 @@
 import Link from 'next/link'
+import { Photo } from '@/components/activity-feed'
 import { CtfDialog } from '@/components/ctf-dialog'
 import { getUpcomingEvents } from '@/lib/ctftime'
 import { monthGrid, readMonth, shiftMonth } from '@/lib/domain/calendar'
 import { LABELS, type Format } from '@/lib/domain/constants'
 import { todayLima } from '@/lib/domain/dates'
+import { loadMembers } from '@/lib/queries'
 import { requireMember } from '@/lib/session'
 import { createClient } from '@/lib/supabase/server'
 import { addFromCtftime } from './actions'
@@ -16,9 +18,10 @@ const long = (date: string) => show(date, { day: 'numeric', month: 'long' })
 export default async function CtfsPage({ searchParams }: PageProps<'/ctfs'>) {
   await requireMember()
   const supabase = await createClient()
-  const [{ data, error }, upcoming] = await Promise.all([
-    supabase.from('ctfs').select('id, name, starts_on, ends_on, format, place, total_teams, ctftime_id').order('starts_on', { ascending: false }),
+  const [{ data, error }, upcoming, members] = await Promise.all([
+    supabase.from('ctfs').select('id, name, starts_on, ends_on, format, place, total_teams, ctftime_id, ctf_participants(member_id), records(id)').order('starts_on', { ascending: false }),
     getUpcomingEvents(),
+    loadMembers(),
   ])
   if (error) throw new Error('No se pudieron cargar los CTFs')
   const today = todayLima()
@@ -26,6 +29,7 @@ export default async function CtfsPage({ searchParams }: PageProps<'/ctfs'>) {
   const added = new Set(data.map((c) => c.ctftime_id))
   const external = upcoming.ok ? upcoming.events.filter((e) => !added.has(e.id)) : []
   const played = data.filter((c) => c.ends_on < today)
+  const faces = new Map(members.map((m) => [m.id, { id: m.id, name: m.username ?? m.display_name, username: m.username, hasAvatar: m.has_avatar }]))
 
   return (
     <>
@@ -71,7 +75,7 @@ export default async function CtfsPage({ searchParams }: PageProps<'/ctfs'>) {
           {external.slice(0, 5).map((e) => (
             <div key={e.id} className="ctf-card">
               <div>
-                <a href={e.url} target="_blank" rel="noopener noreferrer">{e.name}</a>
+                <b>{e.name}</b>
                 <div className="muted">{long(e.startsOn)}, {LABELS.format[e.format]}</div>
               </div>
               <form action={addFromCtftime}>
@@ -87,10 +91,14 @@ export default async function CtfsPage({ searchParams }: PageProps<'/ctfs'>) {
           {played.map((c) => (
             <div key={c.id} className="ctf-card played">
               <div>
-                <Link href={`/ctfs/${c.id}`}>{c.name}</Link>
+                <b>{c.name}</b>
                 <div className="muted">{long(c.starts_on)}, {LABELS.format[c.format as Format]}</div>
+                <div className="faces">{c.ctf_participants.map(({ member_id }) => faces.has(member_id) && <Photo key={member_id} face={faces.get(member_id)!} />)}</div>
               </div>
-              {c.place && <div className="place"><b>{c.place}.º</b>{c.total_teams && <span className="muted">de {c.total_teams}</span>}</div>}
+              <div className="row">
+                {c.place && <div className="place"><b>{c.place}.º</b><span className="muted">{c.total_teams && `de ${c.total_teams}, `}{c.records.length} {c.records.length === 1 ? 'reto' : 'retos'}</span></div>}
+                <Link className="button secondary" href={`/ctfs/${c.id}`}>Ver retos</Link>
+              </div>
             </div>
           ))}
         </section>

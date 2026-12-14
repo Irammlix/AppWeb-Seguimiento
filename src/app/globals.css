@@ -28,7 +28,7 @@ img.face { border-style: solid; }
 #ajustes:popover-open { display: grid; gap: .5rem; }
 #ajustes button { width: 100%; }
 .open-menu, .scrim { display: none; }
-@media (min-width: 901px) {
+@media (min-width: 701px) {
   .app { max-width: none; }
   .app:has(> nav) { grid-template-columns: 11rem minmax(0, 1fr); }
   .app:has(> nav.folded) { grid-template-columns: 62px minmax(0, 1fr); }
@@ -40,7 +40,7 @@ img.face { border-style: solid; }
   .app > nav.folded .face { width: 40px; height: 40px; font-size: 9px; }
   .app > nav.folded .toggle { align-self: center; }
 }
-@media (max-width: 900px) {
+@media (max-width: 700px) {
   .open-menu { display: block; }
   .app > nav { position: fixed; z-index: 20; inset: 0 auto 0 0; height: 100dvh; width: 250px; max-width: 82vw; overflow: auto; border-radius: 0 16px 16px 0; background: #0d1328; transform: translateX(-105%); visibility: hidden; transition: transform .25s, visibility .25s; }
   .app > nav.open { transform: none; visibility: visible; box-shadow: 20px 0 50px #000c; }
@@ -210,7 +210,7 @@ ol.list li { padding: 0; border: 0; }
   .rank .streak { display: none; }
 }
 /* El botón del menú va al costado del título */
-@media (max-width: 900px) {
+@media (max-width: 700px) {
   .app { position: relative; }
   .open-menu { position: absolute; left: .75rem; top: .75rem; width: 2.75rem; height: 2.75rem; }
   .app:has(> nav) main > h1:first-child, .app:has(> nav) main > .title:first-child h1 { margin: 0; padding-left: 3.5rem; min-height: 2.75rem; line-height: 2.75rem; }
@@ -241,3 +241,8 @@ ol.list li { padding: 0; border: 0; }
   .day.played a { background: var(--gold); }
   .day.external button { background: #8ea2e8; }
 }
+/* Tarjetas de CTF como en la maqueta */
+.ctf-card { border-left-color: #e63946; }
+.ctf-card .faces { display: flex; gap: 4px; margin-top: .35rem; }
+.ctf-card form { margin: 0; }
+.ctf-card a.button.secondary { background: transparent; border: 1px solid #ffffff33; color: var(--text); }
