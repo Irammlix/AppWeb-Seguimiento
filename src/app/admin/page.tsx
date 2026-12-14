@@ -14,10 +14,12 @@ export default async function AdminPage() {
   return (
     <>
       <h1>Administración</h1>
-      <h2>Invitar</h2>
-      <InviteForm />
-      <h2>Integrantes</h2>
-      <div className="scroll">
+      <section className="panel">
+        <h2>Invitar</h2>
+        <InviteForm />
+      </section>
+      <section className="panel scroll">
+        <h2>Integrantes</h2>
         <table>
           <tbody>
             {members?.map((m) => (
@@ -40,9 +42,9 @@ export default async function AdminPage() {
             ))}
           </tbody>
         </table>
-      </div>
-      <h2>Historial de cambios</h2>
-      <div className="scroll">
+      </section>
+      <section className="panel scroll">
+        <h2>Historial de cambios</h2>
         <table>
           <thead><tr><th>Cuándo</th><th>Quién</th><th>Qué</th><th>Detalle</th></tr></thead>
           <tbody>
@@ -56,7 +58,7 @@ export default async function AdminPage() {
             ))}
           </tbody>
         </table>
-      </div>
+      </section>
     </>
   )
 }

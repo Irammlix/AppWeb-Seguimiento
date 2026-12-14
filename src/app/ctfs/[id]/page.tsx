@@ -26,14 +26,17 @@ export default async function CtfPage({ params }: { params: Promise<{ id: string
     <>
       <h1>{ctf.name}</h1>
       {ctf.url && <p><a href={ctf.url} target="_blank" rel="noopener noreferrer">Página del CTF</a></p>}
+      <section className="panel">
       <h2>Retos resueltos</h2>
       <p><Link href={`/registrar?ctf=${ctf.id}`}>Registrar un reto de este CTF</Link></p>
-      <ul>
+      <ul className="list">
         {records?.map((r) => (
           <li key={r.id}>{r.name} <span className="muted">· {names.get(r.author_id)}</span>{' '}
             <a href={r.evidence_url} target="_blank" rel="noopener noreferrer">Evidencia</a></li>
         ))}
       </ul>
+      </section>
+      <section className="panel">
       <h2>Participantes</h2>
       <ActionForm action={setParticipants} className="narrow">
         <input type="hidden" name="ctf" value={ctf.id} />
@@ -44,9 +47,11 @@ export default async function CtfPage({ params }: { params: Promise<{ id: string
         ))}
         <button>Guardar participantes</button>
       </ActionForm>
+      </section>
+      <section className="panel">
       <h2>Datos y resultado</h2>
-      <div className="narrow">
-        <ActionForm action={saveCtf}>
+      <div>
+        <ActionForm action={saveCtf} className="grid">
           <input type="hidden" name="id" value={ctf.id} />
           <CtfFields values={ctf} />
         </ActionForm>
@@ -57,6 +62,7 @@ export default async function CtfPage({ params }: { params: Promise<{ id: string
           </ActionForm>
         )}
       </div>
+      </section>
     </>
   )
 }

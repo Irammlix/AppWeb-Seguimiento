@@ -25,8 +25,8 @@ export default async function RecordsPage({ searchParams }: { searchParams: Prom
   const names = new Map(members?.map((m) => [m.id, m.display_name]))
   return (
     <>
-      <h1>Registros</h1>
-      <form className="row">
+      <h1>{filters.integrante === me.id ? 'Mis retos' : 'Retos del equipo'}</h1>
+      <form className="row panel">
         <label>Integrante<select name="integrante" defaultValue={filters.integrante ?? ''}><option value="">Todas</option>{members?.map((m) => <option key={m.id} value={m.id}>{m.display_name}</option>)}</select></label>
         <label>Categoría<select name="categoria" defaultValue={filters.categoria ?? ''}><option value="">Todas</option>{CATEGORIES.map((c) => <option key={c} value={c}>{LABELS.category[c]}</option>)}</select></label>
         <label>Plataforma<select name="plataforma" defaultValue={filters.plataforma ?? ''}><option value="">Todas</option>{PLATFORMS.map((p) => <option key={p} value={p}>{LABELS.platform[p]}</option>)}</select></label>

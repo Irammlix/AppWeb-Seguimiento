@@ -24,12 +24,16 @@ export default async function TeamPage() {
     <>
       <h1>Equipo</h1>
       <div className="cards"><div className="card"><div>CTFs este año</div><div className="big">{competitions}</div></div></div>
-      <h2>Mapa de habilidades</h2>
-      <SkillBars values={values} notes={strongest} />
-      <h2>Huecos</h2>
-      <p>{gaps.length ? gaps.map((c) => LABELS.category[c.category]).join(', ') : 'Ninguna categoría está en cero.'}</p>
-      <h2>Especialidades</h2>
-      <div className="scroll">
+      <section className="panel">
+        <h2>Mapa de habilidades</h2>
+        <SkillBars values={values} notes={strongest} />
+      </section>
+      <section className="panel">
+        <h2>Huecos</h2>
+        <p>{gaps.length ? gaps.map((c) => LABELS.category[c.category]).join(', ') : 'Ninguna categoría está en cero.'}</p>
+      </section>
+      <section className="panel scroll">
+        <h2>Especialidades</h2>
         <table>
           <thead><tr><th>Integrante</th><th>Principal</th><th>Secundaria</th></tr></thead>
           <tbody>
@@ -42,7 +46,7 @@ export default async function TeamPage() {
             ))}
           </tbody>
         </table>
-      </div>
+      </section>
     </>
   )
 }

@@ -18,9 +18,10 @@ export default async function CtfsPage() {
   return (
     <>
       <h1>CTFs</h1>
+      <section className="panel">
       <h2>Nuestros CTFs</h2>
       {!ctfs?.length && <p className="muted">Todavía no hay CTFs.</p>}
-      <ul>
+      <ul className="list">
         {ctfs?.map((c) => (
           <li key={c.id}>
             <Link href={`/ctfs/${c.id}`}>{c.name}</Link>
@@ -28,11 +29,15 @@ export default async function CtfsPage() {
           </li>
         ))}
       </ul>
+      </section>
+      <section className="panel">
       <h2>Añadir a mano</h2>
-      <div className="narrow"><ActionForm action={saveCtf} label="Nuevo CTF"><CtfFields /></ActionForm></div>
+      <ActionForm action={saveCtf} label="Nuevo CTF" className="grid"><CtfFields /></ActionForm>
+      </section>
+      <section className="panel">
       <h2>Próximos en CTFtime</h2>
       {!upcoming.ok && <p className="muted">CTFtime no responde ahora. Puedes añadir el CTF a mano.</p>}
-      <ul>
+      <ul className="list">
         {upcoming.ok && upcoming.events.map((e) => (
           <li key={e.id}>
             <a href={e.url} target="_blank" rel="noopener noreferrer">{e.name}</a>
@@ -46,6 +51,7 @@ export default async function CtfsPage() {
           </li>
         ))}
       </ul>
+      </section>
     </>
   )
 }

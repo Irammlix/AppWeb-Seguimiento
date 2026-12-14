@@ -17,10 +17,12 @@ export default async function EditRecordPage({ params }: { params: Promise<{ id:
   ])
   if (!record) notFound()
   return (
-    <ActionForm action={updateRecord} className="narrow">
-      <h1>Editar registro</h1>
-      <input type="hidden" name="id" value={record.id} />
-      <RecordFields ctfs={ctfs ?? []} values={record} />
-    </ActionForm>
+    <>
+      <h1>Editar reto</h1>
+      <ActionForm action={updateRecord} className="panel grid">
+        <input type="hidden" name="id" value={record.id} />
+        <RecordFields ctfs={ctfs ?? []} values={record} />
+      </ActionForm>
+    </>
   )
 }

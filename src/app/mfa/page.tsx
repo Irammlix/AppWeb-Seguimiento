@@ -10,7 +10,7 @@ export default async function MfaPage() {
   const supabase = await createClient()
   const { data } = await supabase.auth.mfa.listFactors()
   return (
-    <div className="narrow">
+    <div className="panel narrow center">
       <h1>Segundo factor</h1>
       <MfaForm enrolled={Boolean(data?.totp.length)} />
     </div>
