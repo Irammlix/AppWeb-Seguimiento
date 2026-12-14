@@ -1,7 +1,13 @@
+import { cookies } from 'next/headers'
 import { ActionForm } from '@/components/action-form'
+import { isValidGrant } from '@/lib/password-grant'
+import { getSession } from '@/lib/session'
 import { setPassword } from '../actions'
 
-export default function PasswordPage() {
+export default async function PasswordPage() {
+  const [session, store] = await Promise.all([getSession(), cookies()])
+  const allowed = session && isValidGrant(store.get('password_grant')?.value, session.profile.id, process.env.SUPABASE_SECRET_KEY!)
+  if (!allowed) return <p>Para cambiar tu contraseña, pide un enlace a tu capitana.</p>
   return (
     <ActionForm action={setPassword} className="narrow">
       <h1>Elige tu contraseña</h1>

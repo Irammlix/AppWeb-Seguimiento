@@ -49,3 +49,11 @@ test('invitación completa, enlace de un solo uso y desactivación', async ({ pa
   await guest.reload()
   await expect(guest.getByText('Tu cuenta está desactivada.')).toBeVisible()
 })
+
+test('una sesión normal no puede cambiar la contraseña sin enlace', async ({ page }) => {
+  const member = await createUser('Bea')
+  await loginMember(page, member.email)
+  await page.goto('/invitacion/clave')
+  await expect(page.getByText('Para cambiar tu contraseña, pide un enlace a tu capitana.')).toBeVisible()
+  await expect(page.getByLabel('Nueva contraseña')).toHaveCount(0)
+})
