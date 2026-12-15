@@ -39,6 +39,10 @@ No se encontraron fallos graves ni medios. `npm audit`: 0 vulnerabilidades. No s
 - Cualquier integrante puede editar un CTF y sus participantes. Queda anotado en el historial.
 - La primera vez, la capitana activa el segundo factor con solo su contraseña: hay que activarlo apenas se cree la cuenta.
 - Los intentos de inicio de sesión los limita Supabase, no la app.
+- Las sesiones no caducan por tiempo ni por inactividad: la caducidad de Supabase exige un plan de pago. Si se pierde un
+  dispositivo, se desactiva a la persona en Administración y deja de leer y escribir al instante.
+- Con el plan gratuito de Supabase el proyecto se pausa tras una semana sin actividad y no hay copias automáticas:
+  hacer una copia a mano (`npx supabase db dump`) antes de cada migración.
 
 ## Revisión del 2026-12-15
 
@@ -50,7 +54,6 @@ Pendiente:
 
 - La app llama a Supabase desde el servidor, así que su límite de intentos por IP es compartido por todo el equipo:
   poner un límite por visitante a `/login` en el firewall del proveedor.
-- Las sesiones no caducan por tiempo ni por inactividad.
 - `SUPABASE_SECRET_KEY` también firma el permiso de cambio de contraseña. Mejor una clave aparte.
 
 ## Antes de publicar
