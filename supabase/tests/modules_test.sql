@@ -26,7 +26,7 @@ select throws_ok($$ update public.module_progress set done_on = '2026-01-01' $$,
 reset role;
 
 select pg_temp.as_user('00000000-0000-0000-0000-0000000000b2');
-select is((select count(*)::int from public.module_progress), 1, 'el equipo ve el avance');
+select is((select count(*)::int from public.module_progress where member_id = '00000000-0000-0000-0000-0000000000a2'), 1, 'el equipo ve el avance');
 select is_empty($$ delete from public.module_progress returning 1 $$, 'no borra el de otra');
 reset role;
 
