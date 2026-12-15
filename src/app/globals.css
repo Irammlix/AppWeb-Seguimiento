@@ -245,4 +245,6 @@ ol.list li { padding: 0; border: 0; }
 .ctf-card { border-left-color: #e63946; }
 .ctf-card .faces { display: flex; gap: 4px; margin-top: .35rem; }
 .ctf-card form { margin: 0; }
+.more > summary { margin-top: .5rem; border: 1px solid #ffffff33; list-style: none; }
+.more[open] > summary { display: none; }
 .ctf-card a.button.secondary { background: transparent; border: 1px solid #ffffff33; color: var(--text); }

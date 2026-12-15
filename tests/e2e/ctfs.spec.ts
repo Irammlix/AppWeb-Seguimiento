@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test'
-import { createUser, loginMember } from './helpers'
+import { adminClient, createUser, loginMember } from './helpers'
 
 test('crear CTF, participantes, resultado y reto; y un simulacro', async ({ page }) => {
   const bea = await createUser(`Bea ${Date.now()}`)
@@ -33,6 +33,8 @@ test('crear CTF, participantes, resultado y reto; y un simulacro', async ({ page
   await page.getByLabel('Enlace de evidencia').fill('https://example.com/w')
   await page.getByRole('button', { name: 'Guardar' }).click()
   await page.goto('/ctfs')
+  const more = page.locator('section', { hasText: 'Nuestros resultados' }).getByText('Ver más')
+  if (await more.isVisible()) await more.click()
   await page.locator('.ctf-card', { hasText: name }).getByRole('link', { name: 'Ver retos' }).click()
   await expect(page.getByText('Flag 1')).toBeVisible()
 
@@ -48,4 +50,26 @@ test('crear CTF, participantes, resultado y reto; y un simulacro', async ({ page
   await again.getByLabel('Retos planteados').fill('6')
   await again.getByRole('button', { name: 'Guardar CTF' }).click()
   await expect(page.getByRole('heading', { name: /Simulacro/ })).toBeVisible()
+})
+
+test('las listas muestran 5 y "Ver más"; el calendario muestra todos', async ({ page }) => {
+  const eva = await createUser(`Eva ${Date.now()}`)
+  const admin = adminClient()
+  const stamp = Date.now()
+  const rows = [1, 2, 3, 4, 5, 6].map((n) => ({ name: `Lista ${stamp}-${n}`, starts_on: `2025-03-0${n}`, ends_on: `2025-03-0${n}`, format: 'jeopardy' }))
+  const { error } = await admin.from('ctfs').insert(rows)
+  if (error) throw error
+  try {
+    await loginMember(page, eva.email)
+    await page.goto('/ctfs?mes=2025-03')
+    const results = page.locator('section', { has: page.getByRole('heading', { name: 'Nuestros resultados' }) })
+    await expect(results.locator('.ctf-card:visible')).toHaveCount(5)
+    await results.getByText('Ver más').click()
+    expect(await results.locator('.ctf-card:visible').count()).toBeGreaterThanOrEqual(6)
+    const external = page.locator('section', { has: page.getByRole('heading', { name: 'Próximos en CTFtime' }) })
+    expect(await external.locator('.ctf-card:visible').count()).toBeLessThanOrEqual(5)
+    await expect(page.locator('.calendar .day.played a')).toHaveCount(6)
+  } finally {
+    await admin.from('ctfs').delete().like('name', `Lista ${stamp}-%`)
+  }
 })

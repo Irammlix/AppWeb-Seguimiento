@@ -15,6 +15,14 @@ const show = (date: string, options: Intl.DateTimeFormatOptions) =>
   new Intl.DateTimeFormat('es', { ...options, timeZone: 'UTC' }).format(new Date(`${date}T00:00:00Z`))
 const long = (date: string) => show(date, { day: 'numeric', month: 'long' })
 
+// Máximo 5 a la vista; el resto queda plegado.
+const Capped = ({ items }: { items: React.ReactNode[] }) => (
+  <>
+    {items.slice(0, 5)}
+    {items.length > 5 && <details className="more"><summary className="button secondary">Ver más</summary>{items.slice(5)}</details>}
+  </>
+)
+
 export default async function CtfsPage({ searchParams }: PageProps<'/ctfs'>) {
   await requireMember()
   const supabase = await createClient()
@@ -72,7 +80,7 @@ export default async function CtfsPage({ searchParams }: PageProps<'/ctfs'>) {
           <h2>Próximos en CTFtime</h2>
           <div className="muted">Se traen solos. Añade los que van a jugar.</div>
           {!upcoming.ok && <p className="muted">CTFtime no responde ahora. Puedes registrar el CTF a mano.</p>}
-          {external.slice(0, 5).map((e) => (
+          <Capped items={external.map((e) => (
             <div key={e.id} className="ctf-card">
               <div>
                 <b>{e.name}</b>
@@ -83,12 +91,12 @@ export default async function CtfsPage({ searchParams }: PageProps<'/ctfs'>) {
                 <button className="secondary">Añadir</button>
               </form>
             </div>
-          ))}
+          ))} />
         </section>
         <section className="panel">
           <h2>Nuestros resultados</h2>
           {!played.length && <p className="muted">Todavía no hay CTFs jugados.</p>}
-          {played.map((c) => (
+          <Capped items={played.map((c) => (
             <div key={c.id} className="ctf-card played">
               <div>
                 <b>{c.name}</b>
@@ -100,7 +108,7 @@ export default async function CtfsPage({ searchParams }: PageProps<'/ctfs'>) {
                 <Link className="button secondary" href={`/ctfs/${c.id}`}>Ver retos</Link>
               </div>
             </div>
-          ))}
+          ))} />
         </section>
       </div>
     </>
