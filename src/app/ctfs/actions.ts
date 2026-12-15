@@ -3,7 +3,6 @@ import { revalidatePath } from 'next/cache'
 import { redirect } from 'next/navigation'
 import { z } from 'zod'
 import type { FormState } from '@/components/action-form'
-import { getEvent } from '@/lib/ctftime'
 import { ctfSchema } from '@/lib/domain/schemas'
 import { requireCaptain, requireMember } from '@/lib/session'
 import { createClient } from '@/lib/supabase/server'
@@ -29,19 +28,6 @@ export async function saveCtf(_: FormState, data: FormData): Promise<FormState> 
   if (error) return { error: 'No se pudo guardar el CTF.' }
   revalidatePath('/', 'layout')
   redirect(`/ctfs/${created.id}`)
-}
-
-export async function addFromCtftime(data: FormData) {
-  await requireMember()
-  // Del formulario solo se toma el id; el resto se vuelve a pedir a CTFtime.
-  const event = await getEvent(z.coerce.number().int().positive().parse(data.get('event')))
-  if (!event) throw new Error('CTFtime no respondió')
-  const supabase = await createClient()
-  const { error } = await supabase.from('ctfs').insert({
-    ctftime_id: event.id, name: event.name, url: event.url, starts_on: event.startsOn, ends_on: event.endsOn, format: event.format,
-  })
-  if (error && error.code !== '23505') throw new Error('No se pudo añadir el CTF')
-  revalidatePath('/ctfs')
 }
 
 export async function setParticipants(_: FormState, data: FormData): Promise<FormState> {

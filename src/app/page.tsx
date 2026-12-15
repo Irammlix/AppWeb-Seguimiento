@@ -3,7 +3,7 @@ import { ActivityFeed } from '@/components/activity-feed'
 import { CountUp } from '@/components/count-up'
 import { Guide } from '@/components/guide'
 import { SkillBars } from '@/components/skill-bars'
-import { getUpcomingEvents } from '@/lib/ctftime'
+import { createClient } from '@/lib/supabase/server'
 import { activity } from '@/lib/domain/activity'
 import { LABELS } from '@/lib/domain/constants'
 import { todayLima } from '@/lib/domain/dates'
@@ -17,17 +17,21 @@ import { requireMember } from '@/lib/session'
 
 export default async function HomePage() {
   const me = await requireMember()
-  const [{ records, modules }, upcoming] = await Promise.all([loadTeamData(), getUpcomingEvents()])
+  const today = todayLima()
+  const supabase = await createClient()
+  const [{ records, modules }, { data: nextCtf }] = await Promise.all([
+    loadTeamData(),
+    supabase.from('ctfs').select('starts_on').gte('ends_on', today).order('starts_on').limit(1),
+  ])
   // La pantalla de inicio compara a cada una consigo misma: aquí no salen las demás.
   const mine = records.filter((r) => r.author_id === me.id)
-  const today = todayLima()
   const month = monthSummary(mine, me.id, today)
   const myModules = modules.filter((m) => m.member_id === me.id)
   const recent = activity(mine, myModules).slice(0, 5)
   const dates = [...mine, ...myModules].map((r) => r.done_on)
   const days = streak(dates, today)
   const doneToday = dates.includes(today)
-  const next = upcoming.ok ? upcoming.events[0] : undefined
+  const next = nextCtf?.[0] ? { startsOn: nextCtf[0].starts_on } : undefined
   const { current: alone, previous: before } = autonomy(mine, me.id, today)
   const map = skillMap(mine)
   const task = mission(mine, today)

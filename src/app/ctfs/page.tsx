@@ -2,14 +2,12 @@ import Link from 'next/link'
 import { Photo } from '@/components/activity-feed'
 import { Capped } from '@/components/capped'
 import { CtfDialog } from '@/components/ctf-dialog'
-import { getUpcomingEvents } from '@/lib/ctftime'
 import { monthGrid, readMonth, shiftMonth } from '@/lib/domain/calendar'
 import { LABELS, type Format } from '@/lib/domain/constants'
 import { todayLima } from '@/lib/domain/dates'
 import { loadMembers } from '@/lib/queries'
 import { requireMember } from '@/lib/session'
 import { createClient } from '@/lib/supabase/server'
-import { addFromCtftime } from './actions'
 
 const WEEK = ['lun', 'mar', 'mié', 'jue', 'vie', 'sáb', 'dom']
 const show = (date: string, options: Intl.DateTimeFormatOptions) =>
@@ -19,17 +17,15 @@ const long = (date: string) => show(date, { day: 'numeric', month: 'long' })
 export default async function CtfsPage({ searchParams }: PageProps<'/ctfs'>) {
   await requireMember()
   const supabase = await createClient()
-  const [{ data, error }, upcoming, members] = await Promise.all([
-    supabase.from('ctfs').select('id, name, starts_on, ends_on, format, place, total_teams, ctftime_id, ctf_participants(member_id), records(id)').order('starts_on', { ascending: false }),
-    getUpcomingEvents(),
+  const [{ data, error }, members] = await Promise.all([
+    supabase.from('ctfs').select('id, name, starts_on, ends_on, format, place, total_teams, ctf_participants(member_id), records(id)').order('starts_on', { ascending: false }),
     loadMembers(),
   ])
   if (error) throw new Error('No se pudieron cargar los CTFs')
   const today = todayLima()
   const month = readMonth((await searchParams).mes, today)
-  const added = new Set(data.map((c) => c.ctftime_id))
-  const external = upcoming.ok ? upcoming.events.filter((e) => !added.has(e.id)) : []
   const played = data.filter((c) => c.ends_on < today)
+  const coming = data.filter((c) => c.ends_on >= today).sort((a, b) => a.starts_on.localeCompare(b.starts_on))
   const faces = new Map(members.map((m) => [m.id, { id: m.id, name: m.username ?? m.display_name, username: m.username, hasAvatar: m.has_avatar }]))
 
   return (
@@ -46,23 +42,18 @@ export default async function CtfsPage({ searchParams }: PageProps<'/ctfs'>) {
             <Link className="button" href={`/ctfs?mes=${shiftMonth(month, 1)}`} aria-label="Mes siguiente" scroll={false}>›</Link>
           </span>
         </div>
-        <div className="muted">Rojo: por jugar. Dorado: jugado. Azul: en CTFtime, sin añadir.</div>
+        <div className="muted">Rojo: por jugar. Dorado: jugado.</div>
         <div className="calendar">
           {WEEK.map((d) => <span key={d} className="muted">{d}</span>)}
           {monthGrid(month).map(({ date, inMonth }) => {
             const ours = inMonth ? data.find((c) => c.starts_on <= date && date <= c.ends_on) : undefined
-            const other = inMonth && !ours ? external.find((e) => e.startsOn === date) : undefined
-            const state = ours ? (ours.ends_on < today ? 'played' : 'coming') : other ? 'external' : ''
+            const state = ours ? (ours.ends_on < today ? 'played' : 'coming') : ''
+            // Un CTF de varios días lleva su nombre solo el primer día (o el día 1 si venía del mes anterior).
+            const named = ours && (date === ours.starts_on || date.endsWith('-01'))
             return (
               <div key={date} className={`day ${state} ${inMonth ? '' : 'outside'} ${date === today ? 'today-cell' : ''}`}>
                 <span>{Number(date.slice(8))}</span>
-                {ours && <Link href={`/ctfs/${ours.id}`} aria-label={`${ours.name}, ${long(date)}`}>{ours.name}</Link>}
-                {other && (
-                  <form action={addFromCtftime}>
-                    <input type="hidden" name="event" value={other.id} />
-                    <button aria-label={`Añadir ${other.name}`} title={`Añadir ${other.name}`}>{other.name}</button>
-                  </form>
-                )}
+                {ours && named && <Link href={`/ctfs/${ours.id}`} aria-label={`${ours.name}, ${long(date)}`}>{ours.name}</Link>}
               </div>
             )
           })}
@@ -70,19 +61,17 @@ export default async function CtfsPage({ searchParams }: PageProps<'/ctfs'>) {
       </section>
       <div className="pair">
         <section className="panel">
-          <h2>Próximos en CTFtime</h2>
-          <div className="muted">Se traen solos. Añade los que van a jugar.</div>
-          {!upcoming.ok && <p className="muted">CTFtime no responde ahora. Puedes registrar el CTF a mano.</p>}
-          <Capped title="Próximos en CTFtime" items={external.map((e) => (
-            <div key={e.id} className="ctf-card">
+          <h2>Próximos CTFs</h2>
+          <div className="muted">Los que registren aparecen aquí.</div>
+          {!coming.length && <p className="muted">Todavía no hay CTFs próximos.</p>}
+          <Capped title="Próximos CTFs" items={coming.map((c) => (
+            <div key={c.id} className="ctf-card">
               <div>
-                <b title={e.name}>{e.name}</b>
-                <div className="muted">{long(e.startsOn)}, {LABELS.format[e.format]}</div>
+                <b title={c.name}>{c.name}</b>
+                <div className="muted">{long(c.starts_on)}, {LABELS.format[c.format as Format]}</div>
+                <div className="faces">{c.ctf_participants.map(({ member_id }) => faces.has(member_id) && <Photo key={member_id} face={faces.get(member_id)!} />)}</div>
               </div>
-              <form action={addFromCtftime}>
-                <input type="hidden" name="event" value={e.id} />
-                <button className="secondary">Añadir</button>
-              </form>
+              <Link className="button secondary" href={`/ctfs/${c.id}`}>Ver</Link>
             </div>
           ))} />
         </section>

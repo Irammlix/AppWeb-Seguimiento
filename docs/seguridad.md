@@ -21,7 +21,7 @@ Sin sesión o con la cuenta desactivada no se lee ni se escribe nada.
 - **Validación:** cada formulario se valida en el servidor. Los enlaces solo pueden ser `https`, sin usuario ni contraseña.
 - **Fotos y capturas:** almacenamiento privado, máximo 2 MB, solo PNG, JPG o WebP reconocidos por su contenido.
 - **Navegador:** política de contenido (CSP) con `nonce`, sin poder incrustar la app en otra página, HSTS y `nosniff`.
-- **Salidas a internet:** el servidor solo consulta CTFtime; nunca visita enlaces escritos por las integrantes.
+- **Salidas a internet:** el servidor no consulta ningún sitio externo ni visita enlaces escritos por las integrantes.
 - **Claves:** viven en `.env.local` o en el proveedor. `SUPABASE_SECRET_KEY` salta la RLS y solo se usa en el
   servidor, en acciones de la capitana.
 

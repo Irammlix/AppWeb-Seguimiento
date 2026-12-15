@@ -66,10 +66,28 @@ test('las listas muestran 5 y "Ver más"; el calendario muestra todos', async ({
     await expect(results.locator('.ctf-card:visible')).toHaveCount(5)
     await results.getByText('Ver más').click()
     expect(await results.locator('.ctf-card:visible').count()).toBeGreaterThanOrEqual(6)
-    const external = page.locator('section', { has: page.getByRole('heading', { name: 'Próximos en CTFtime' }) })
-    expect(await external.locator('.ctf-card:visible').count()).toBeLessThanOrEqual(5)
+    await expect(page.getByRole('heading', { name: 'Próximos CTFs' })).toBeVisible()
     await expect(page.locator('.calendar .day.played a')).toHaveCount(6)
   } finally {
     await admin.from('ctfs').delete().like('name', `Lista ${stamp}-%`)
+  }
+})
+
+test('un CTF de varios días muestra su nombre solo el primer día y los paneles se ven sin datos', async ({ page }) => {
+  const ana = await createUser(`Ana ${Date.now()}`)
+  const admin = adminClient()
+  const name = `Largo ${Date.now()}`
+  const { error } = await admin.from('ctfs').insert({ name, starts_on: '2025-04-10', ends_on: '2025-04-12', format: 'jeopardy' })
+  if (error) throw error
+  try {
+    await loginMember(page, ana.email)
+    await page.goto('/ctfs?mes=2025-04')
+    await expect(page.locator('.calendar .day.played')).toHaveCount(3)
+    await expect(page.locator('.calendar .day.played a')).toHaveCount(1)
+    await expect(page.getByRole('heading', { name: 'Próximos CTFs' })).toBeVisible()
+    await expect(page.getByRole('heading', { name: 'Nuestros resultados' })).toBeVisible()
+    await expect(page.getByText('Azul')).toHaveCount(0)
+  } finally {
+    await admin.from('ctfs').delete().eq('name', name)
   }
 })
