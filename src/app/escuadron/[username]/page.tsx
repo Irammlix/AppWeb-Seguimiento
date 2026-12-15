@@ -1,6 +1,7 @@
 import Link from 'next/link'
 import { notFound } from 'next/navigation'
 import { Photo } from '@/components/activity-feed'
+import { Capped } from '@/components/capped'
 import { Contributions } from '@/components/contributions'
 import { SkillBars } from '@/components/skill-bars'
 import { LABELS, type Category } from '@/lib/domain/constants'
@@ -80,7 +81,7 @@ export default async function MemberPage({ params, searchParams }: PageProps<'/e
 
   return (
     <>
-      <Link className="muted" href="/escuadron">Volver a Escuadrón</Link>
+      <Link className="chip" href="/escuadron">Volver a Escuadrón</Link>
       {mine
         ? <EditableCard key={person.username} card={card} startOpen={guardado === '1'} form={<EditForm me={me} links={person} />} />
         : <section className="panel face-card">{card}</section>}
@@ -104,9 +105,8 @@ export default async function MemberPage({ params, searchParams }: PageProps<'/e
       <section className="panel">
         <h2>{mine ? 'Mis retos' : 'Sus retos'}</h2>
         {items.length === 0 && <p className="muted">Todavía no hay retos.</p>}
-        {items.slice(0, 5)}
-        {items.length > 5 && <details className="more"><summary className="button secondary">Ver más</summary>{items.slice(5)}</details>}
-        {mine && <p><Link href={`/registros?integrante=${me.id}`}>Editar mis registros</Link></p>}
+        <Capped items={items} />
+        {mine && <p><Link className="chip" href={`/registros?integrante=${me.id}`}>Editar mis registros</Link></p>}
       </section>
     </>
   )

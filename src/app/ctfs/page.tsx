@@ -1,5 +1,6 @@
 import Link from 'next/link'
 import { Photo } from '@/components/activity-feed'
+import { Capped } from '@/components/capped'
 import { CtfDialog } from '@/components/ctf-dialog'
 import { getUpcomingEvents } from '@/lib/ctftime'
 import { monthGrid, readMonth, shiftMonth } from '@/lib/domain/calendar'
@@ -14,14 +15,6 @@ const WEEK = ['lun', 'mar', 'mié', 'jue', 'vie', 'sáb', 'dom']
 const show = (date: string, options: Intl.DateTimeFormatOptions) =>
   new Intl.DateTimeFormat('es', { ...options, timeZone: 'UTC' }).format(new Date(`${date}T00:00:00Z`))
 const long = (date: string) => show(date, { day: 'numeric', month: 'long' })
-
-// Máximo 5 a la vista; el resto queda plegado.
-const Capped = ({ items }: { items: React.ReactNode[] }) => (
-  <>
-    {items.slice(0, 5)}
-    {items.length > 5 && <details className="more"><summary className="button secondary">Ver más</summary>{items.slice(5)}</details>}
-  </>
-)
 
 export default async function CtfsPage({ searchParams }: PageProps<'/ctfs'>) {
   await requireMember()
@@ -83,7 +76,7 @@ export default async function CtfsPage({ searchParams }: PageProps<'/ctfs'>) {
           <Capped items={external.map((e) => (
             <div key={e.id} className="ctf-card">
               <div>
-                <b>{e.name}</b>
+                <b title={e.name}>{e.name}</b>
                 <div className="muted">{long(e.startsOn)}, {LABELS.format[e.format]}</div>
               </div>
               <form action={addFromCtftime}>

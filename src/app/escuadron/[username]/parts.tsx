@@ -34,7 +34,7 @@ export function RouteSteps({ title, summary, steps }: { title: string; summary: 
         <li key={s.name} className={s.state}>
           <span className="face small" style={{ backgroundImage: `url(${s.icon})` }} />
           <div>{s.name}<div className="muted">{LABEL[s.state]}</div></div>
-          {s.evidence && <a href={s.evidence} target="_blank" rel="noopener noreferrer">Ver</a>}
+          {s.evidence && <a className="chip" href={s.evidence} target="_blank" rel="noopener noreferrer">Ver</a>}
         </li>
       ))}
     </ul>

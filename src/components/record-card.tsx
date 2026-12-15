@@ -11,24 +11,23 @@ export type ListedRecord = RecordRow & {
 
 export function RecordCard({ record: r, author, own, captain }: { record: ListedRecord; author: string; own: boolean; captain: boolean }) {
   return (
-    <article className="card">
+    <article className="card record">
       <strong>{r.name}</strong>
       <div className="muted">
         {author} · {LABELS.kind[r.kind]} · {LABELS.platform[r.platform]} · {LABELS.category[r.category]}
         {r.difficulty && ` · ${LABELS.difficulty[r.difficulty]}`}{r.help && ` · ${LABELS.help[r.help]}`} · {r.done_on}
       </div>
       {r.notes && <p>{r.notes}</p>}
-      <p>
-        {r.evidence_url && <a href={r.evidence_url} target="_blank" rel="noopener noreferrer">Evidencia</a>}
-        {r.evidence_url && r.capture_path && ' · '}
-        {r.capture_path && <a href={`/evidencia/reto/${r.id}`} target="_blank" rel="noopener noreferrer">Ver captura</a>}
+      <p className="row actions">
+        {r.evidence_url && <a className="chip" href={r.evidence_url} target="_blank" rel="noopener noreferrer">Evidencia</a>}
+        {r.capture_path && <a className="chip" href={`/evidencia/reto/${r.id}`} target="_blank" rel="noopener noreferrer">Ver captura</a>}
         {!r.evidence_url && !r.capture_path && <span className="muted">sin evidencia</span>}
-        {' · '}<span>{LABELS.review[r.review_status]}</span>
+        <span className="muted">{LABELS.review[r.review_status]}</span>
       </p>
       {r.review_comment && <p className="error">{r.review_comment}</p>}
       {own && (
         <div className="row">
-          <Link href={`/registros/${r.id}`}>Editar</Link>
+          <Link className="chip" href={`/registros/${r.id}`}>Editar</Link>
           <form action={deleteRecord}>
             <input type="hidden" name="id" value={r.id} />
             <ConfirmButton message={`¿Borrar "${r.name}"?`}>Borrar</ConfirmButton>

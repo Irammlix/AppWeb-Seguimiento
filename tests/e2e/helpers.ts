@@ -2,7 +2,8 @@ import { createHmac, randomUUID } from 'node:crypto'
 import { createClient } from '@supabase/supabase-js'
 import { expect, type Page } from '@playwright/test'
 
-export const PASSWORD = 'contraseña-de-prueba-solo-local'
+// Nueva en cada ejecución: ninguna contraseña queda escrita en el repositorio.
+export const PASSWORD: string = randomUUID()
 
 export function adminClient() {
   const url = process.env.NEXT_PUBLIC_SUPABASE_URL!

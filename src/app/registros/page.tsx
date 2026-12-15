@@ -1,4 +1,5 @@
 import { z } from 'zod'
+import { Capped } from '@/components/capped'
 import { RecordCard, type ListedRecord } from '@/components/record-card'
 import { CATEGORIES, LABELS, PLATFORMS } from '@/lib/domain/constants'
 import { requireMember } from '@/lib/session'
@@ -33,10 +34,10 @@ export default async function RecordsPage({ searchParams }: { searchParams: Prom
         <button className="secondary">Filtrar</button>
       </form>
       <p className="muted">{records?.length ? '' : 'Todavía no hay registros.'}</p>
-      <div className="cards">
-        {records?.map((r) => (
+      <div className="records">
+        <Capped items={(records ?? []).map((r) => (
           <RecordCard key={r.id} record={r} author={names.get(r.author_id) ?? ''} own={r.author_id === me.id} captain={me.role === 'capitana'} />
-        ))}
+        ))} />
       </div>
     </>
   )
