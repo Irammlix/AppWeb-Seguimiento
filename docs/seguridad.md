@@ -56,3 +56,21 @@ La configuración de `supabase/config.jsonc` es la local. En el proyecto de Supa
 1. Cambiar `SUPABASE_SECRET_KEY` en Supabase y en el proveedor.
 2. Desactivar la cuenta afectada en Administración.
 3. Revisar el historial de cambios.
+
+## Revisión del 2026-12-15
+
+Alcance: código, migraciones, historial de git, dependencias y configuración local. No es una prueba de intrusión.
+
+Corregido: las cookies de sesión ahora son `httpOnly`, `SameSite=Lax` y, en producción, `Secure`.
+
+Pendiente antes de publicar:
+
+1. Replicar en el proyecto Supabase de producción: registro desactivado, contraseña mínima de 12, TOTP activado,
+   cambio de contraseña con reautenticación y caducidad de enlaces de 24 horas.
+2. Intentos de ingreso: la app llama a Supabase desde el servidor, así que el límite por IP es compartido.
+   Poner un límite por visitante a `/login` en el firewall de Vercel.
+3. Las sesiones no caducan por tiempo ni por inactividad.
+4. `SUPABASE_SECRET_KEY` también firma el permiso de cambio de contraseña. Mejor una clave aparte.
+5. El orden de los módulos de una ruta solo se comprueba en la app: por la API, cada una podría marcar
+   los suyos en otro orden.
+6. Cualquier integrante puede editar cualquier CTF y sus participantes. Confirmar que se quiere así.

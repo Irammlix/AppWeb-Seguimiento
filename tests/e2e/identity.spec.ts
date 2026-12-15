@@ -8,7 +8,7 @@ test('username, nombre real, foto y la guía en el inicio', async ({ page }) => 
   page.on('console', (m) => { if (m.type() === 'error') errors.push(m.text()) })
   const me = await createUser(`Guia ${Date.now()}`)
   const username = `nyx_${Date.now().toString(36)}`
-  await loginMember(page, me.email)
+  await loginMember(page, me.email, { guide: true })
 
   await page.goto('/perfil')
   await page.getByLabel('Username').fill(username)

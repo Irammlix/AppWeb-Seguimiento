@@ -1,5 +1,6 @@
 import { createServerClient } from '@supabase/ssr'
 import { NextResponse, type NextRequest } from 'next/server'
+import { SESSION_COOKIE } from './lib/supabase/cookies'
 
 // El modelo de la guía es público porque aparece en la pantalla de ingreso.
 const PUBLIC = ['/login', '/invitacion', '/guia.vrm']
@@ -28,6 +29,7 @@ export async function proxy(request: NextRequest) {
   request.headers.set('Content-Security-Policy', csp)
   let response = NextResponse.next({ request })
   const supabase = createServerClient(process.env.NEXT_PUBLIC_SUPABASE_URL!, process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY!, {
+    cookieOptions: SESSION_COOKIE,
     cookies: {
       getAll: () => request.cookies.getAll(),
       setAll: (list) => {

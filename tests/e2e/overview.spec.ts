@@ -29,7 +29,9 @@ test('usuaria nueva, datos, equipo, especialidad y móvil', async ({ page }) => 
   await page.getByRole('button', { name: 'Guardar' }).click()
   await expect(page.getByText('Perfil guardado.')).toBeVisible()
   await page.goto('/escuadron')
-  await expect(page.getByRole('row', { name: new RegExp(me.name) })).toContainText('2')
+  // Con un reto de dificultad media resuelto sola suma 2; en Escuadrón siempre se ve tu fila.
+  const ranking = page.locator('section', { has: page.getByRole('heading', { name: 'Clasificación de la semana' }) })
+  await expect(ranking.getByRole('listitem').filter({ hasText: me.name }).first()).toContainText('2')
 
   for (const path of ['/', '/escuadron', '/registros', '/registrar', '/ctfs']) {
     await page.goto(path)

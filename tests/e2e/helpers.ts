@@ -1,6 +1,6 @@
 import { createHmac, randomUUID } from 'node:crypto'
 import { createClient } from '@supabase/supabase-js'
-import { expect, type Page } from '@playwright/test'
+import { expect, type BrowserContext, type Page } from '@playwright/test'
 
 // Nueva en cada ejecución: ninguna contraseña queda escrita en el repositorio.
 export const PASSWORD: string = randomUUID()
@@ -23,6 +23,9 @@ export async function createUser(name: string, role: 'integrante' | 'capitana' =
   return { id: data.user.id, email, name }
 }
 
+// El navegador de pruebas dibuja sin tarjeta gráfica y el personaje 3D lo frena: solo se carga donde se prueba.
+export const withoutGuide = (context: BrowserContext) => context.route('**/guia.vrm', (route) => route.abort())
+
 export async function login(page: Page, email: string, password = PASSWORD) {
   await page.goto('/login')
   await page.getByLabel('Correo').fill(email)
@@ -30,7 +33,8 @@ export async function login(page: Page, email: string, password = PASSWORD) {
   await page.getByRole('button', { name: 'Entrar' }).click()
 }
 
-export async function loginMember(page: Page, email: string) {
+export async function loginMember(page: Page, email: string, { guide = false } = {}) {
+  if (!guide) await withoutGuide(page.context())
   await login(page, email)
   // En pantallas angostas la barra está cerrada y lo que se ve es el botón que la abre.
   await expect(page.getByRole('navigation', { name: 'Menú principal' }).or(page.getByRole('button', { name: 'Abrir el menú' }))).toBeVisible()
@@ -47,6 +51,7 @@ function totp(secret: string): string {
 }
 
 export async function loginCaptain(page: Page, email: string) {
+  await withoutGuide(page.context())
   await login(page, email)
   await page.getByRole('button', { name: 'Activar segundo factor' }).click()
   const secret = await page.getByTestId('totp-secret').innerText()

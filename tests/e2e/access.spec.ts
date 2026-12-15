@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test'
-import { createUser, loginCaptain, loginMember, login, PASSWORD } from './helpers'
+import { createUser, loginCaptain, loginMember, login, PASSWORD, withoutGuide } from './helpers'
 
 test('sin sesión lleva a /login', async ({ page }) => {
   await page.goto('/')
@@ -33,6 +33,7 @@ test('invitación completa, enlace de un solo uso y desactivación', async ({ pa
   const link = await page.getByTestId('invite-link').innerText()
 
   const guest = await (await browser.newContext()).newPage()
+  await withoutGuide(guest.context())
   await guest.goto(link)
   await guest.getByRole('button', { name: 'Aceptar invitación' }).click()
   await guest.getByLabel('Nueva contraseña').fill(PASSWORD)
@@ -40,6 +41,7 @@ test('invitación completa, enlace de un solo uso y desactivación', async ({ pa
   await expect(guest.getByRole('navigation', { name: 'Menú principal' })).toBeVisible()
 
   const second = await (await browser.newContext()).newPage()
+  await withoutGuide(second.context())
   await second.goto(link)
   await second.getByRole('button', { name: 'Aceptar invitación' }).click()
   await expect(second.getByText('El enlace ya se usó o venció. Pide uno nuevo a tu capitana.')).toBeVisible()
@@ -68,8 +70,18 @@ test('una sesión normal no puede cambiar la contraseña sin enlace', async ({ p
 })
 
 test('en el ingreso Hachimi aparece y avisa cuando los datos fallan', async ({ page }) => {
+  test.slow() // dibujar en 3D sin tarjeta gráfica es lento
   await page.goto('/login')
   await expect(page.getByTestId('guide')).toHaveAttribute('data-state', 'listo')
   await login(page, 'nadie@example.test', 'incorrecta-incorrecta')
   await expect(page.getByRole('button', { name: /No me cuadran esos datos/ })).toBeVisible()
+})
+
+test('los tokens de sesión no se pueden leer desde JavaScript', async ({ page, context }) => {
+  const member = await createUser('Bea')
+  await loginMember(page, member.email)
+  const session = (await context.cookies()).filter((c) => c.name.startsWith('sb-'))
+  expect(session.length).toBeGreaterThan(0)
+  expect(session.filter((c) => !c.httpOnly)).toEqual([])
+  expect(await page.evaluate(() => document.cookie)).not.toContain('sb-')
 })
