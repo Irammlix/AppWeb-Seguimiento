@@ -50,6 +50,4 @@ Las pruebas de navegador solo corren contra la base local y dejan datos falsos e
 
 ## Más
 
-- [Plan](docs/plan.md)
 - [Seguridad](docs/seguridad.md)
-- [Despliegue](docs/despliegue.md)
