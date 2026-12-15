@@ -313,3 +313,18 @@ dialog.window { width: min(640px, 92vw); padding: 0; }
 .manage .full { flex-basis: 100%; margin: 0; }
 .manage button { padding: .25rem .75rem; font-size: 12px; border-radius: 20px; }
 .change { display: flex; flex-wrap: wrap; justify-content: space-between; gap: .25rem .75rem; overflow-wrap: anywhere; }
+/* Pantallas de entrada: mismo marco que la portada de Inicio */
+.auth { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 1rem; max-width: 52rem; margin: 3rem auto; padding: 1.25rem 1.5rem; border: 1px solid #ff5d8f55; border-radius: 16px; background: radial-gradient(260px 300px at 85% 60%, #ff5d8f55, transparent), linear-gradient(110deg, #0d1328, #1c0c22); box-shadow: 0 18px 40px #0008; }
+.auth-form { align-self: center; position: relative; z-index: 1; }
+.auth-form h1 { margin-top: 0; }
+.auth-form button { justify-self: stretch; }
+.auth-form form > button, .auth-form form > fieldset > button { width: 100%; }
+.auth-guide { position: relative; min-height: 440px; }
+.auth .bubble { left: 0; right: auto; top: 0; width: 100%; max-width: 280px; font-size: 15px; }
+.auth .bubble::after { right: auto; left: 45%; top: 100%; margin: 0; border: 10px solid transparent; border-bottom: 0; border-top: 14px solid var(--text); }
+.auth .guide { top: 90px; bottom: -1.25rem; left: 0; right: 0; width: auto; max-width: none; }
+@media (max-width: 700px) {
+  .auth { grid-template-columns: minmax(0, 1fr); margin-top: 0; padding: 1rem; }
+  .auth-guide { order: -1; min-height: 280px; }
+  .auth .guide { top: 70px; bottom: 0; }
+}

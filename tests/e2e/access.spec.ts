@@ -66,3 +66,10 @@ test('una sesión normal no puede cambiar la contraseña sin enlace', async ({ p
   await expect(page.getByText('Para cambiar tu contraseña, pide un enlace a tu capitana.')).toBeVisible()
   await expect(page.getByLabel('Nueva contraseña')).toHaveCount(0)
 })
+
+test('en el ingreso Hachimi aparece y avisa cuando los datos fallan', async ({ page }) => {
+  await page.goto('/login')
+  await expect(page.getByTestId('guide')).toHaveAttribute('data-state', 'listo')
+  await login(page, 'nadie@example.test', 'incorrecta-incorrecta')
+  await expect(page.getByRole('button', { name: /No me cuadran esos datos/ })).toBeVisible()
+})

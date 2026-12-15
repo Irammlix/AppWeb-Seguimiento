@@ -4,7 +4,7 @@ import type { Line } from '@/lib/domain/guide'
 import { hush, speak, speaking } from './voice'
 
 /** La guía: globo de diálogo y personaje 3D (public/guia.vrm). */
-export function Guide({ lines, celebrate }: { lines: Line[]; celebrate: boolean }) {
+export function Guide({ lines, celebrate }: { lines: (Pick<Line, 'text'> & Partial<Line>)[]; celebrate: boolean }) {
   const [turn, setTurn] = useState(0)
   const [state, setState] = useState<'cargando' | 'listo' | 'error'>('cargando')
   const box = useRef<HTMLDivElement>(null)
@@ -13,6 +13,7 @@ export function Guide({ lines, celebrate }: { lines: Line[]; celebrate: boolean 
 
   // Saluda al abrir; si el navegador lo bloquea, con el primer toque o tecla.
   useEffect(() => {
+    if (greeting === undefined) return // sin voz
     let gone = false
     const retry = () => { stop(); void speak(greeting) }
     const stop = () => { removeEventListener('pointerdown', retry); removeEventListener('keydown', retry) }
@@ -114,7 +115,7 @@ export function Guide({ lines, celebrate }: { lines: Line[]; celebrate: boolean 
 
   return (
     <>
-      <button type="button" className="bubble" aria-live="polite" title="Toca para otro mensaje" onClick={() => { setTurn(turn + 1); void speak(lines[(turn + 1) % lines.length].audio) }}>
+      <button type="button" className="bubble" aria-live="polite" title={lines.length > 1 ? 'Toca para otro mensaje' : undefined} onClick={() => { setTurn(turn + 1); const { audio } = lines[(turn + 1) % lines.length]; if (audio !== undefined) void speak(audio) }}>
         <b>Hachimi</b>{lines[turn % lines.length].text}
       </button>
       <div ref={box} className="guide" data-testid="guide" data-state={state} aria-hidden="true" />

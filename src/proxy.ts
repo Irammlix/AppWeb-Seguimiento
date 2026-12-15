@@ -1,7 +1,8 @@
 import { createServerClient } from '@supabase/ssr'
 import { NextResponse, type NextRequest } from 'next/server'
 
-const PUBLIC = ['/login', '/invitacion']
+// El modelo de la guía es público porque aparece en la pantalla de ingreso.
+const PUBLIC = ['/login', '/invitacion', '/guia.vrm']
 
 // Next lee el nonce de la CSP de la petición y lo pone en sus propios scripts.
 function contentSecurityPolicy(nonce: string) {
