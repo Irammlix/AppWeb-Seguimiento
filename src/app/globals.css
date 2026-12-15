@@ -149,6 +149,7 @@ code { overflow-wrap: anywhere; }
 .map li.down::after { left: calc(50% - 2px); top: 30px; height: 100%; border-left: 4px dashed #3d5a94; }
 .map li.done::after { border-color: var(--gold); border-style: solid; }
 .map li.end::after { display: none; }
+button.show-all { display: none; }
 .map button { position: relative; z-index: 1; display: flex; flex-direction: column; align-items: center; gap: .4rem; justify-self: stretch; width: 100%; background: none; border: 0; padding: 2px; font-size: 12px; font-weight: 400; color: var(--soft); }
 .map .dot { position: relative; display: block; width: 56px; height: 56px; flex: none; border-radius: 50%; border: 3px solid #3d5a94; background: #141b33 center/contain no-repeat; }
 .map .dot b { position: absolute; right: -6px; bottom: -4px; min-width: 20px; height: 20px; border-radius: 10px; display: grid; place-items: center; font-size: 11px; background: #0d1328; border: 1px solid #ffffff55; color: var(--text); }
@@ -173,6 +174,8 @@ dialog .grid input, dialog .grid select { width: 100%; }
   .map button { flex-direction: row; text-align: left; gap: .75rem; }
   .map li:not(.end)::after { display: block; left: 28px; right: auto; top: 34px; width: 0; height: 100%; border-width: 0 0 0 4px; border-style: dashed; }
   .map li.done:not(.end)::after { border-style: solid; }
+  .map.short li.far, .map.short li.cut::after { display: none; }
+  button.show-all { display: inline-block; }
 }
 .check { display: flex; align-items: center; gap: .5rem; }
 .check input { width: auto; }

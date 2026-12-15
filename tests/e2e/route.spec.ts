@@ -32,6 +32,24 @@ test('elegir ruta, marcar un módulo y verlo completado al volver', async ({ pag
   expect(await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth)).toBeLessThanOrEqual(0)
 })
 
+test('en celular se ven solo los 5 módulos donde vas', async ({ page }) => {
+  const me = await createUser(`Celular ${Date.now()}`)
+  await loginMember(page, me.email)
+  await page.setViewportSize({ width: 390, height: 800 })
+  await page.goto('/camino')
+  const dots = page.locator('.map li:visible')
+  const all = page.getByRole('button', { name: 'Ver toda la ruta' })
+  await expect(dots).toHaveCount(5)
+  await all.click()
+  await expect(dots).toHaveCount(20)
+  await expect(all).toBeHidden()
+
+  await page.setViewportSize({ width: 1280, height: 800 })
+  await page.reload()
+  await expect(dots).toHaveCount(20)
+  await expect(all).toBeHidden()
+})
+
 test('dos pestañas: no se marca dos veces ni un módulo que no toca', async ({ page, context }) => {
   const me = await createUser(`Pestañas ${Date.now()}`)
   await loginMember(page, me.email)

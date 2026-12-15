@@ -27,6 +27,9 @@ export function RouteMap({ route, mine, done }: { route: RouteId; mine: RouteId 
   const progress = routeProgress(route, new Set(bySlug.keys()))
   const [picked, setPicked] = useState<number | null>(null)
   const selected = picked ?? progress.current ?? modules.length - 1
+  const [all, setAll] = useState(false)
+  // En celular, plegada, solo se ve el grupo de 5 donde vas.
+  const from = Math.floor((progress.current ?? modules.length - 1) / 5) * 5
   const state = (i: number) => (bySlug.has(slug(modules[i])) ? 'done' : i === progress.current ? 'now' : 'todo')
   const label = { done: 'Completado', now: 'En curso', todo: 'Pendiente' }
 
@@ -50,11 +53,11 @@ export function RouteMap({ route, mine, done }: { route: RouteId; mine: RouteId 
           )}
         <div className="muted">{progress.done} de {progress.total} módulos</div>
         <div className="bar"><i style={{ width: `${(progress.done / progress.total) * 100}%` }} /></div>
-        <ol className="map">
+        <ol className={all ? 'map' : 'map short'}>
           {modules.map((name, i) => {
             const { link, style } = place(i, modules.length)
             return (
-              <li key={name} className={`${state(i)} ${link}`} style={style}>
+              <li key={name} className={`${state(i)} ${link}${i < from || i > from + 4 ? ' far' : i === from + 4 ? ' cut' : ''}`} style={style}>
                 <button type="button" aria-pressed={i === selected} aria-label={`${name}, ${label[state(i)]}`} onClick={() => setPicked(i)}>
                   <span className="dot" style={icon(name)}><b>{state(i) === 'done' ? '✓' : i + 1}</b></span>
                   <span className="name">{name}</span>
@@ -64,6 +67,7 @@ export function RouteMap({ route, mine, done }: { route: RouteId; mine: RouteId 
             )
           })}
         </ol>
+        {!all && <button type="button" className="secondary show-all" onClick={() => setAll(true)}>Ver toda la ruta</button>}
         <div className="muted">Toca un punto para ver su detalle. Nombres tomados de Hack The Box Academy.</div>
       </section>
       <Detail key={modules[selected]} route={route} name={modules[selected]} state={state(selected)} record={bySlug.get(slug(modules[selected]))}
