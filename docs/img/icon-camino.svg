@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="56" height="56" viewBox="0 0 56 56" role="img" aria-label="Mi camino">
+  <rect width="56" height="56" rx="14" fill="#13213d"/>
+  <g fill="none" stroke="#f2c14e" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+    <circle cx="16" cy="38" r="4"/><circle cx="40" cy="18" r="4"/><path d="M20 38h10a6 6 0 0 0 0-12h-4a6 6 0 0 1 0-8h10"/>
+  </g>
+</svg>

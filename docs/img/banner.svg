@@ -1,0 +1,34 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="340" viewBox="0 0 1280 340" role="img" aria-labelledby="t d">
+  <title id="t">Centro de entrenamiento CTF</title>
+  <desc id="d">Banner con el nombre de la app y una ruta de módulos unida por puntos</desc>
+  <defs>
+    <pattern id="grid" width="40" height="40" patternUnits="userSpaceOnUse">
+      <path d="M40 0H0V40" fill="none" stroke="#13213d" stroke-width="1"/>
+    </pattern>
+    <linearGradient id="fade" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#070d1a" stop-opacity="0"/>
+      <stop offset="1" stop-color="#070d1a" stop-opacity="1"/>
+    </linearGradient>
+  </defs>
+  <rect width="1280" height="340" fill="#070d1a"/>
+  <rect width="1280" height="340" fill="url(#grid)" opacity=".7"/>
+  <rect x="0" y="0" width="1280" height="340" fill="url(#fade)" opacity=".0"/>
+  <g font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif">
+    <rect x="72" y="86" width="8" height="150" rx="4" fill="#ff5d8f"/>
+    <text x="104" y="106" font-size="15" letter-spacing="3" fill="#f2c14e">ENTRENAMIENTO  ·  COMPETENCIA  ·  EQUIPO</text>
+    <text x="104" y="172" font-size="58" font-weight="700" fill="#fffaf0">Centro de</text>
+    <text x="104" y="238" font-size="58" font-weight="700" fill="#fffaf0">entrenamiento CTF</text>
+    <text x="104" y="278" font-size="19" fill="#b8c2dd">Constancia para entrenar. Claridad para ver el avance.</text>
+  </g>
+  <g>
+    <path d="M760 250 C 830 250, 830 190, 900 190 S 970 130, 1040 130 S 1110 200, 1180 90" fill="none" stroke="#2a3a5f" stroke-width="4" stroke-linecap="round" stroke-dasharray="2 12"/>
+    <circle cx="760" cy="250" r="14" fill="#ff5d8f"/>
+    <circle cx="900" cy="190" r="14" fill="#ff5d8f"/>
+    <circle cx="1040" cy="130" r="14" fill="#f2c14e"/>
+    <circle cx="1040" cy="130" r="24" fill="none" stroke="#f2c14e" stroke-width="2" opacity=".5"/>
+    <circle cx="1110" cy="190" r="10" fill="#13213d" stroke="#2a3a5f" stroke-width="3"/>
+    <path d="M1180 62 V112" stroke="#c81e35" stroke-width="5" stroke-linecap="round"/>
+    <path d="M1182 64 H1226 L1212 78 L1226 92 H1182 Z" fill="#c81e35"/>
+    <circle cx="1180" cy="112" r="7" fill="#c81e35"/>
+  </g>
+</svg>

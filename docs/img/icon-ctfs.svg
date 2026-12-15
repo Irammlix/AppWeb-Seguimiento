@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="56" height="56" viewBox="0 0 56 56" role="img" aria-label="CTFs">
+  <rect width="56" height="56" rx="14" fill="#13213d"/>
+  <g fill="none" stroke="#ff5d8f" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M19 42V14"/><path d="M19 15h18l-5 6 5 6H19"/>
+  </g>
+</svg>

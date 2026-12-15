@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="56" height="56" viewBox="0 0 56 56" role="img" aria-label="Administración">
+  <rect width="56" height="56" rx="14" fill="#13213d"/>
+  <g fill="none" stroke="#f2c14e" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M28 13l12 5v9c0 8-5 13-12 16-7-3-12-8-12-16v-9z"/><path d="M23 28l4 4 7-8"/>
+  </g>
+</svg>
