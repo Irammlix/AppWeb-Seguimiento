@@ -21,7 +21,11 @@ test('Escuadrón: orden por puntos, sin desactivadas, y /equipo lleva aquí', as
   for (const name of ['Meta del equipo', 'Clasificación de la semana', 'Mapa de calor de habilidades', 'Mapa de contribuciones', 'Lo último del equipo']) {
     await expect(page.getByRole('heading', { name: new RegExp(name) })).toBeVisible()
   }
-  const ranking = page.getByRole('list', { name: 'Clasificación' })
+  // Máximo 5 a la vista; el resto está en "Ver más".
+  const ranking = page.locator('section', { hasText: 'Clasificación de la semana' })
+  await expect(ranking.getByRole('list', { name: 'Clasificación' }).getByRole('listitem')).toHaveCount(Math.min(5, await ranking.locator('li').count()))
+  const more = ranking.getByText('Ver más')
+  if (await more.count()) await more.click()
   const rows = await ranking.getByRole('listitem').allInnerTexts()
   const at = (tag: string) => rows.findIndex((text) => text.includes(`${tag}_${stamp}`))
   expect(at('top')).toBeGreaterThanOrEqual(0)

@@ -26,6 +26,25 @@ export default async function SquadPage() {
   const goal = teamGoal(records, today)
   const missing = goal.goal - goal.done
   const events = activity(records, modules).slice(0, 5)
+  const places = ranking(members.map((m) => m.id), records, today).map(({ memberId, points, place }) => {
+    const face = faces.get(memberId)!
+    const days = streak(dates.get(memberId)!, today)
+    const row = (
+      <>
+        <b className={place === 1 ? 'first' : undefined}>{place}</b>
+        <Photo face={face} />
+        <span className="nick">{face.name}</span>
+        <span className="num streak">{days} {days === 1 ? 'día' : 'días'}</span>
+        <b className="num">{points}</b>
+      </>
+    )
+    const className = `rank ${memberId === me.id ? 'you' : ''}`
+    return (
+      <li key={memberId}>
+        {face.username ? <Link className={className} href={`/escuadron/${face.username}`}>{row}</Link> : <div className={className}>{row}</div>}
+      </li>
+    )
+  })
 
   return (
     <>
@@ -39,27 +58,13 @@ export default async function SquadPage() {
         <h2>Clasificación de la semana</h2>
         <div className="muted">Se reinicia los lunes. Presiona un nombre para ver su perfil.</div>
         <div className="rank head" aria-hidden="true"><span /><span /><span /><span className="num streak">Racha</span><span className="num">Puntos</span></div>
-        <ol className="list" aria-label="Clasificación">
-          {ranking(members.map((m) => m.id), records, today).map(({ memberId, points, place }) => {
-            const face = faces.get(memberId)!
-            const days = streak(dates.get(memberId)!, today)
-            const row = (
-              <>
-                <b className={place === 1 ? 'first' : undefined}>{place}</b>
-                <Photo face={face} />
-                <span className="nick">{face.name}</span>
-                <span className="num streak">{days} {days === 1 ? 'día' : 'días'}</span>
-                <b className="num">{points}</b>
-              </>
-            )
-            const className = `rank ${memberId === me.id ? 'you' : ''}`
-            return (
-              <li key={memberId}>
-                {face.username ? <Link className={className} href={`/escuadron/${face.username}`}>{row}</Link> : <div className={className}>{row}</div>}
-              </li>
-            )
-          })}
-        </ol>
+        <ol className="list" aria-label="Clasificación">{places.slice(0, 5)}</ol>
+        {places.length > 5 && (
+          <details className="more">
+            <summary className="button secondary">Ver más</summary>
+            <ol className="list" start={6} aria-label="Puestos siguientes">{places.slice(5)}</ol>
+          </details>
+        )}
       </section>
       <section className="panel">
         <h2>Mapa de calor de habilidades</h2>
