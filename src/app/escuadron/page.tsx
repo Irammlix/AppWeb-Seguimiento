@@ -58,23 +58,21 @@ export default async function SquadPage() {
         <div className="bar"><i style={{ width: `${Math.min(100, (goal.done / goal.goal) * 100)}%` }} /></div>
         <div className="muted">{missing > 0 ? `Faltan ${missing} y ${goal.daysLeft === 1 ? 'queda 1 día' : `quedan ${goal.daysLeft} días`}.` : 'Meta cumplida.'}</div>
       </section>
-      <div className="pair even">
-        <section className="panel">
-          <h2>Clasificación de la semana</h2>
-          <div className="muted">Se reinicia los lunes. Presiona un nombre para ver su perfil.</div>
-          <div className="rank head" aria-hidden="true"><span /><span /><span /><span className="num streak">Racha</span><span className="num">Puntos</span></div>
-          <ol className="list" aria-label="Clasificación">{places.slice(0, 5)}</ol>
-          {mine >= 5 && <ol className="list own" start={mine + 1} aria-label="Tu puesto">{places[mine]}</ol>}
-          {places.length > 5 && (
-            <SeeAll title="Todo el escuadrón" label="Ver todo el escuadrón" className="list" items={places} names={table.map((r) => faces.get(r.memberId)!.name)} />
-          )}
-        </section>
-        <section className="panel">
-          <h2>Habilidades del equipo</h2>
-          <div className="muted">Puntos de todas, por categoría. Una barra en cero es un hueco.</div>
-          <SkillBars values={skillMap(records)} />
-        </section>
-      </div>
+      <section className="panel">
+        <h2>Clasificación de la semana</h2>
+        <div className="muted">Se reinicia los lunes. Presiona un nombre para ver su perfil.</div>
+        <div className="rank head" aria-hidden="true"><span /><span /><span /><span className="num streak">Racha</span><span className="num">Puntos</span></div>
+        <ol className="list" aria-label="Clasificación">{places.slice(0, 5)}</ol>
+        {mine >= 5 && <ol className="list own" start={mine + 1} aria-label="Tu puesto">{places[mine]}</ol>}
+        {places.length > 5 && (
+          <SeeAll title="Todo el escuadrón" label="Ver todo el escuadrón" className="list" items={places} names={table.map((r) => faces.get(r.memberId)!.name)} />
+        )}
+      </section>
+      <section className="panel team-skills">
+        <h2>Habilidades del equipo</h2>
+        <div className="muted">Puntos de todas, por categoría. Una barra en cero es un hueco.</div>
+        <SkillBars values={skillMap(records)} />
+      </section>
       <section className="panel">
         <h2>Mapa de contribuciones</h2>
         <div className="muted">Cada cuadro es un día y cada columna una semana.</div>
