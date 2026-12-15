@@ -105,7 +105,7 @@ export default async function MemberPage({ params, searchParams }: PageProps<'/e
       <section className="panel">
         <h2>{mine ? 'Mis retos' : 'Sus retos'}</h2>
         {items.length === 0 && <p className="muted">Todavía no hay retos.</p>}
-        <Capped items={items} />
+        <Capped title={mine ? 'Mis retos' : 'Sus retos'} items={items} />
         {mine && <p><Link className="chip" href={`/registros?integrante=${me.id}`}>Editar mis registros</Link></p>}
       </section>
     </>

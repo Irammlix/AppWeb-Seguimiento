@@ -190,22 +190,14 @@ a.rank:hover, a.rank:focus-visible { background: #ffffff0d; }
 ol.list li { padding: 0; border: 0; }
 .num { text-align: right; font-variant-numeric: tabular-nums; }
 .first { color: var(--gold); }
-.heat { border-collapse: separate; border-spacing: 4px; min-width: 440px; }
-.heat th, .heat td { border: 0; text-align: center; font-weight: 400; }
-.heat thead th { font-size: 12px; color: var(--soft); }
-.heat th[scope="row"] { text-align: left; white-space: nowrap; font-weight: 700; }
-.heat td { height: 32px; border-radius: 7px; vertical-align: middle; }
-.heat a, .feed a { color: inherit; text-decoration: none; }
+.feed a { color: inherit; text-decoration: none; }
 /* Como en la maqueta: toda la fila lleva al perfil */
 .rank .face { border-radius: 14px; }
-.heat tbody tr, .feed li { position: relative; }
-.heat th a::after, .feed a.nick::after { content: ''; position: absolute; inset: 0; }
-.heat tbody tr:has(a):hover th { background: #ff5d8f22; }
+.feed li { position: relative; }
+.feed a.nick::after { content: ''; position: absolute; inset: 0; }
 .feed li:has(a.nick):hover { background: #ffffff12; }
 .legend { display: flex; gap: 4px; align-items: center; font-size: 12px; color: var(--soft); margin-top: .5rem; }
 .legend i { width: 14px; height: 10px; border-radius: 3px; }
-.who { display: flex; gap: .4rem; flex-wrap: wrap; margin-top: .5rem; }
-.who button[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: #22040f; }
 .year { --cell: 30px; overflow-x: auto; padding: .5rem 0; }
 .year .months { display: grid; grid-auto-flow: column; grid-auto-columns: var(--cell); gap: 4px; margin-left: 36px; width: max-content; color: var(--soft); font-size: 12px; white-space: nowrap; }
 .year .body { display: flex; gap: 6px; width: max-content; }
@@ -254,8 +246,6 @@ ol.list li { padding: 0; border: 0; }
 .ctf-card { border-left-color: #e63946; }
 .ctf-card .faces { display: flex; gap: 4px; margin-top: .35rem; }
 .ctf-card form { margin: 0; }
-.more > summary { margin-top: .5rem; border: 1px solid #ffffff33; list-style: none; }
-.more[open] > summary { display: none; }
 .ctf-card a.button.secondary { background: transparent; border: 1px solid #ffffff33; color: var(--text); }
 /* Perfil */
 .face-card { display: flex; gap: 1rem; align-items: center; flex-wrap: wrap; }
@@ -285,8 +275,7 @@ ol.list li { padding: 0; border: 0; }
   .stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .pair { grid-template-columns: minmax(0, 1fr); }
 }
-/* Listas con límite: lo que pasa de 5 se desplaza dentro de su caja */
-.more .rest { max-height: 18rem; overflow-y: auto; overscroll-behavior: contain; }
+/* Listas con límite: la lista completa se abre en una ventana flotante */
 /* Tarjetas de CTF compactas, para que no pesen más que el calendario */
 .ctf-card { padding: .35rem .65rem; margin-top: .4rem; font-size: 13px; line-height: 1.4; }
 .ctf-card b { display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
@@ -297,9 +286,16 @@ ol.list li { padding: 0; border: 0; }
 .chip { display: inline-block; border: 1px solid #ff5d8f66; border-radius: 20px; padding: 3px 12px; font-size: 12px; text-decoration: none; }
 .chip:hover { background: #ff5d8f22; }
 .records { display: grid; gap: .5rem; }
-.records .rest { display: grid; gap: .5rem; max-height: 32rem; margin-top: .5rem; }
 .record { padding-block: .5rem; border-left: 3px solid var(--accent); }
 .record:hover { transform: none; }
 .record p { margin: .35rem 0 0; }
 .record .actions, .record .row { align-items: center; }
 .record button { padding: 3px 12px; font-size: 12px; border-radius: 20px; }
+.see-all { margin-top: .6rem; border-radius: 20px; }
+dialog.window { width: min(640px, 92vw); padding: 0; }
+.window .inside { padding: 1rem; }
+.window input[type="search"] { width: 100%; margin-top: .6rem; border-radius: 20px; }
+.own { margin-top: .35rem; border-top: 1px dashed var(--line); padding-top: .35rem; }
+select.who { margin-top: .5rem; border-radius: 20px; }
+.year.compact { --cell: 16px; }
+.year.compact .squares i { border-radius: 4px; }

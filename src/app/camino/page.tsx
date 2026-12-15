@@ -23,7 +23,7 @@ export default async function PathPage({ searchParams }: PageProps<'/camino'>) {
       <section className="panel">
         <h2>La ruta de cada una</h2>
         <ul className="list">
-          <Capped items={team.data.map((m) => (
+          <Capped title="La ruta de cada una" items={team.data.map((m) => (
             <li key={m.id} className="member">
               {m.has_avatar
                 // eslint-disable-next-line @next/next/no-img-element -- la foto es privada y pasa por una ruta con sesión

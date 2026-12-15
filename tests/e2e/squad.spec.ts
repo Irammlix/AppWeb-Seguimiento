@@ -18,25 +18,34 @@ test('Escuadrón: orden por puntos, sin desactivadas, y /equipo lleva aquí', as
   await page.goto('/equipo')
   await expect(page).toHaveURL(/\/escuadron$/)
 
-  for (const name of ['Meta del equipo', 'Clasificación de la semana', 'Mapa de calor de habilidades', 'Mapa de contribuciones', 'Lo último del equipo']) {
+  for (const name of ['Meta del equipo', 'Clasificación de la semana', 'Habilidades del equipo', 'Mapa de contribuciones', 'Lo último del equipo']) {
     await expect(page.getByRole('heading', { name: new RegExp(name) })).toBeVisible()
   }
-  // Máximo 5 a la vista; el resto está en "Ver más".
-  const ranking = page.locator('section', { hasText: 'Clasificación de la semana' })
-  await expect(ranking.getByRole('list', { name: 'Clasificación' }).getByRole('listitem')).toHaveCount(Math.min(5, await ranking.locator('li').count()))
-  const more = ranking.getByText('Ver más')
-  if (await more.count()) await more.click()
-  const rows = await ranking.getByRole('listitem').allInnerTexts()
+  // Máximo 5 a la vista; el resto se busca en la ventana flotante.
+  const ranking = page.locator('section', { has: page.getByRole('heading', { name: 'Clasificación de la semana' }) })
+  expect(await ranking.getByRole('list', { name: 'Clasificación' }).getByRole('listitem').count()).toBeLessThanOrEqual(5)
+  const all = page.getByRole('dialog', { name: 'Todo el escuadrón' })
+  const open = ranking.getByRole('button', { name: 'Ver todo el escuadrón' })
+  const scope = (await open.count()) ? all : ranking
+  if (await open.count()) await open.click()
+  const rows = await scope.getByRole('listitem').allInnerTexts()
   const at = (tag: string) => rows.findIndex((text) => text.includes(`${tag}_${stamp}`))
   expect(at('top')).toBeGreaterThanOrEqual(0)
   expect(at('top')).toBeLessThan(at('low'))
   expect(rows[at('top')]).toContain('12')
   expect(at('off')).toBe(-1)
   await expect(page.locator('main')).not.toContainText(`off_${stamp}`)
-  await expect(ranking.getByRole('link', { name: new RegExp(`top_${stamp}`) })).toHaveAttribute('href', `/escuadron/top_${stamp}`)
+  await expect(scope.getByRole('link', { name: new RegExp(`top_${stamp}`) })).toHaveAttribute('href', `/escuadron/top_${stamp}`)
+  if (scope === all) {
+    await all.getByLabel('Buscar integrante').fill(`top_${stamp}`)
+    await expect(all.getByRole('listitem')).toHaveCount(1)
+    await all.getByRole('button', { name: 'Cerrar' }).click()
+    await expect(all).toBeHidden()
+  }
 
-  await page.getByRole('button', { name: `top_${stamp}` }).click()
-  await expect(page.getByRole('button', { name: `top_${stamp}` })).toHaveAttribute('aria-pressed', 'true')
+  const who = page.getByLabel('Ver las contribuciones de')
+  await who.selectOption({ label: `top_${stamp}` })
+  await expect(page.getByRole('img', { name: '3 actividades registradas en total' })).toBeVisible()
   await page.setViewportSize({ width: 375, height: 800 })
   await expect.poll(() => page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth)).toBeLessThanOrEqual(0)
 })

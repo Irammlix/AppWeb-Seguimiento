@@ -1,7 +1,8 @@
 import Link from 'next/link'
 import { ActivityFeed, Photo, type Face } from '@/components/activity-feed'
 import { Contributions } from '@/components/contributions'
-import { Heatmap } from '@/components/heatmap'
+import { SeeAll } from '@/components/see-all'
+import { SkillBars } from '@/components/skill-bars'
 import { activity } from '@/lib/domain/activity'
 import { todayLima } from '@/lib/domain/dates'
 import { streak } from '@/lib/domain/guide'
@@ -26,7 +27,8 @@ export default async function SquadPage() {
   const goal = teamGoal(records, today)
   const missing = goal.goal - goal.done
   const events = activity(records, modules).slice(0, 5)
-  const places = ranking(members.map((m) => m.id), records, today).map(({ memberId, points, place }) => {
+  const table = ranking(members.map((m) => m.id), records, today)
+  const places = table.map(({ memberId, points, place }) => {
     const face = faces.get(memberId)!
     const days = streak(dates.get(memberId)!, today)
     const row = (
@@ -46,6 +48,8 @@ export default async function SquadPage() {
     )
   })
 
+  const mine = table.findIndex((r) => r.memberId === me.id)
+
   return (
     <>
       <h1>Escuadrón</h1>
@@ -54,23 +58,23 @@ export default async function SquadPage() {
         <div className="bar"><i style={{ width: `${Math.min(100, (goal.done / goal.goal) * 100)}%` }} /></div>
         <div className="muted">{missing > 0 ? `Faltan ${missing} y ${goal.daysLeft === 1 ? 'queda 1 día' : `quedan ${goal.daysLeft} días`}.` : 'Meta cumplida.'}</div>
       </section>
-      <section className="panel">
-        <h2>Clasificación de la semana</h2>
-        <div className="muted">Se reinicia los lunes. Presiona un nombre para ver su perfil.</div>
-        <div className="rank head" aria-hidden="true"><span /><span /><span /><span className="num streak">Racha</span><span className="num">Puntos</span></div>
-        <ol className="list" aria-label="Clasificación">{places.slice(0, 5)}</ol>
-        {places.length > 5 && (
-          <details className="more">
-            <summary className="button secondary">Ver más</summary>
-            <ol className="list" start={6} aria-label="Puestos siguientes">{places.slice(5)}</ol>
-          </details>
-        )}
-      </section>
-      <section className="panel">
-        <h2>Mapa de calor de habilidades</h2>
-        <div className="muted">El número son los puntos de cada una. Una columna vacía es un hueco del equipo.</div>
-        <Heatmap rows={members.map((m) => ({ id: m.id, name: faces.get(m.id)!.name, username: m.username, map: skillMap(records.filter((r) => r.author_id === m.id)) }))} />
-      </section>
+      <div className="pair">
+        <section className="panel">
+          <h2>Clasificación de la semana</h2>
+          <div className="muted">Se reinicia los lunes. Presiona un nombre para ver su perfil.</div>
+          <div className="rank head" aria-hidden="true"><span /><span /><span /><span className="num streak">Racha</span><span className="num">Puntos</span></div>
+          <ol className="list" aria-label="Clasificación">{places.slice(0, 5)}</ol>
+          {mine >= 5 && <ol className="list own" start={mine + 1} aria-label="Tu puesto">{places[mine]}</ol>}
+          {places.length > 5 && (
+            <SeeAll title="Todo el escuadrón" label="Ver todo el escuadrón" className="list" items={places} names={table.map((r) => faces.get(r.memberId)!.name)} />
+          )}
+        </section>
+        <section className="panel">
+          <h2>Habilidades del equipo</h2>
+          <div className="muted">Puntos de todas, por categoría. Una barra en cero es un hueco.</div>
+          <SkillBars values={skillMap(records)} />
+        </section>
+      </div>
       <section className="panel">
         <h2>Mapa de contribuciones</h2>
         <div className="muted">Cada cuadro es un día y cada columna una semana.</div>

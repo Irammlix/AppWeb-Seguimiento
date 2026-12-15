@@ -17,10 +17,11 @@ test('perfil: solo la dueña edita, enlaces https, 5 retos y ruta completa en ve
   for (const name of ['Habilidades', /Ruta de Hack The Box/, 'Mapa de contribuciones', 'Mis retos']) {
     await expect(page.getByRole('heading', { name })).toBeVisible()
   }
-  await expect(page.getByText(`reto-${stamp}-`)).toHaveCount(6)
-  await expect(page.getByText(`reto-${stamp}-`).filter({ visible: true })).toHaveCount(5)
+  await expect(page.getByText(`reto-${stamp}-`)).toHaveCount(5)
   await page.getByText('Ver más').click()
-  await expect(page.getByText(`reto-${stamp}-`).filter({ visible: true })).toHaveCount(6)
+  const all = page.getByRole('dialog', { name: 'Mis retos' })
+  await expect(all.getByText(`reto-${stamp}-`)).toHaveCount(6)
+  await all.getByRole('button', { name: 'Cerrar' }).click()
 
   await page.getByRole('button', { name: 'Ver toda la ruta' }).click()
   await expect(page.getByRole('dialog').getByRole('listitem')).toHaveCount(20)

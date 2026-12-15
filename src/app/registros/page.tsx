@@ -35,7 +35,7 @@ export default async function RecordsPage({ searchParams }: { searchParams: Prom
       </form>
       <p className="muted">{records?.length ? '' : 'Todavía no hay registros.'}</p>
       <div className="records">
-        <Capped items={(records ?? []).map((r) => (
+        <Capped title={filters.integrante === me.id ? 'Mis retos' : 'Retos del equipo'} className="records" items={(records ?? []).map((r) => (
           <RecordCard key={r.id} record={r} author={names.get(r.author_id) ?? ''} own={r.author_id === me.id} captain={me.role === 'capitana'} />
         ))} />
       </div>

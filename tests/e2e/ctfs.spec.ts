@@ -35,7 +35,7 @@ test('crear CTF, participantes, resultado y reto; y un simulacro', async ({ page
   await page.goto('/ctfs')
   const more = page.locator('section', { hasText: 'Nuestros resultados' }).getByText('Ver más')
   if (await more.isVisible()) await more.click()
-  await page.locator('.ctf-card', { hasText: name }).getByRole('link', { name: 'Ver retos' }).click()
+  await page.locator('.ctf-card', { hasText: name }).last().getByRole('link', { name: 'Ver retos' }).click()
   await expect(page.getByText('Flag 1')).toBeVisible()
 
   await page.goto('/ctfs')

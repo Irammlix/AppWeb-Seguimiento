@@ -6,21 +6,22 @@ import { LEVELS, Legend } from './legend'
 const DAY = 86_400_000
 const month = new Intl.DateTimeFormat('es', { month: 'short', timeZone: 'UTC' })
 
-/** Cuadros grandes: 26 semanas, o menos si no caben. Con varias personas se puede filtrar. */
+/** 26 semanas, o menos si no caben. Con varias personas es compacto y se filtra con una lista. */
 export function Contributions({ people, today }: { people: { id: string; name: string; dates: string[] }[]; today: string }) {
   const [who, setWho] = useState<string | null>(null)
   const [weeks, setWeeks] = useState(26)
   const box = useRef<HTMLDivElement>(null)
+  const team = people.length > 1
 
   useEffect(() => {
     const host = box.current!
     const observer = new ResizeObserver(() => {
-      const cell = innerWidth <= 700 ? 22 : 34
+      const cell = team ? 20 : innerWidth <= 700 ? 22 : 34
       setWeeks(Math.max(8, Math.min(26, Math.floor((host.clientWidth - 40) / cell))))
     })
     observer.observe(host)
     return () => observer.disconnect()
-  }, [])
+  }, [team])
   // Si aun así no caben, se muestra lo más reciente.
   useEffect(() => { box.current!.scrollLeft = box.current!.scrollWidth }, [weeks])
 
@@ -31,16 +32,16 @@ export function Contributions({ people, today }: { people: { id: string; name: s
 
   return (
     <>
-      {people.length > 1 && (
-        <div className="who">
-          {[{ id: null, name: 'Todo el equipo' }, ...people].map((p) => (
-            <button type="button" className="secondary" key={p.id ?? 'all'} aria-pressed={who === p.id} onClick={() => setWho(p.id)}>{p.name}</button>
-          ))}
-        </div>
+      {team && (
+        <select className="who" aria-label="Ver las contribuciones de" value={who ?? ''} onChange={(e) => setWho(e.target.value || null)}>
+          <option value="">Todo el equipo</option>
+          {people.map((p) => <option key={p.id} value={p.id}>{p.name}</option>)}
+        </select>
       )}
-      <div ref={box} className="year">
+      <div ref={box} className={team ? 'year compact' : 'year'}>
         <div className="months">
-          {grid.map((_, w) => <span key={w}>{w === 0 || start(w).getUTCMonth() !== start(w - 1).getUTCMonth() ? month.format(start(w)) : ''}</span>)}
+          {/* La primera columna no se rotula si el mes cambia enseguida: se encimarían. */}
+          {grid.map((_, w) => <span key={w}>{(w === 0 ? start(0).getUTCMonth() === start(2).getUTCMonth() : start(w).getUTCMonth() !== start(w - 1).getUTCMonth()) ? month.format(start(w)) : ''}</span>)}
         </div>
         <div className="body">
           <div className="days"><span>lun</span><span /><span>mié</span><span /><span>vie</span><span /><span>dom</span></div>

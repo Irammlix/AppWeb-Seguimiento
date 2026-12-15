@@ -73,7 +73,7 @@ export default async function CtfsPage({ searchParams }: PageProps<'/ctfs'>) {
           <h2>Próximos en CTFtime</h2>
           <div className="muted">Se traen solos. Añade los que van a jugar.</div>
           {!upcoming.ok && <p className="muted">CTFtime no responde ahora. Puedes registrar el CTF a mano.</p>}
-          <Capped items={external.map((e) => (
+          <Capped title="Próximos en CTFtime" items={external.map((e) => (
             <div key={e.id} className="ctf-card">
               <div>
                 <b title={e.name}>{e.name}</b>
@@ -89,7 +89,7 @@ export default async function CtfsPage({ searchParams }: PageProps<'/ctfs'>) {
         <section className="panel">
           <h2>Nuestros resultados</h2>
           {!played.length && <p className="muted">Todavía no hay CTFs jugados.</p>}
-          <Capped items={played.map((c) => (
+          <Capped title="Nuestros resultados" items={played.map((c) => (
             <div key={c.id} className="ctf-card played">
               <div>
                 <b>{c.name}</b>
