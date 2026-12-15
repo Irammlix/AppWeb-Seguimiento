@@ -64,7 +64,7 @@ La configuración de `supabase/config.jsonc` es la local. En el proyecto de Supa
 - [ ] `APP_URL` con la dirección `https` real.
 - [ ] Enlaces de invitación y recuperación con caducidad de 24 horas.
 - [ ] Límite de intentos en `/login` en el firewall.
-- [ ] Licencia de la voz de ElevenLabs confirmada.
+- [x] Licencia de la voz de ElevenLabs confirmada.
 
 ## Si algo se filtra
 
