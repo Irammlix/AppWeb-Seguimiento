@@ -44,8 +44,17 @@ test('invitación completa, enlace de un solo uso y desactivación', async ({ pa
   await second.getByRole('button', { name: 'Aceptar invitación' }).click()
   await expect(second.getByText('El enlace ya se usó o venció. Pide uno nuevo a tu capitana.')).toBeVisible()
 
-  await page.getByRole('row', { name: new RegExp(name) }).getByRole('button', { name: 'Desactivar' }).click()
-  await expect(page.getByRole('row', { name: new RegExp(name) }).getByRole('button', { name: 'Reactivar' })).toBeVisible()
+  await page.reload()
+  let list = page.getByRole('list', { name: 'Integrantes' })
+  const seeAll = page.getByRole('button', { name: 'Ver todas' })
+  if (await seeAll.count()) {
+    await seeAll.click()
+    list = page.getByRole('dialog', { name: 'Todas las integrantes' })
+    await list.getByLabel('Buscar integrante').fill(name)
+  }
+  const row = list.getByRole('listitem').filter({ hasText: name })
+  await row.getByRole('button', { name: 'Desactivar' }).click()
+  await expect(row.getByRole('button', { name: 'Reactivar' })).toBeVisible()
   await guest.reload()
   await expect(guest.getByText('Tu cuenta está desactivada.')).toBeVisible()
 })

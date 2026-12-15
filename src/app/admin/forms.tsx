@@ -5,9 +5,9 @@ import { inviteMember, resetLink, type LinkState } from './actions'
 function Link({ state }: { state: LinkState }) {
   return (
     <>
-      {state.error && <p role="alert" className="error">{state.error}</p>}
+      {state.error && <p role="alert" className="error full">{state.error}</p>}
       {state.link && (
-        <p>Envíalo por privado, solo a ella. Sirve una vez y vence en 24 horas:<br /><code data-testid="invite-link">{state.link}</code></p>
+        <p className="full">Envíalo por privado, solo a ella. Sirve una vez y vence en 24 horas:<br /><code data-testid="invite-link">{state.link}</code></p>
       )}
     </>
   )
@@ -16,7 +16,7 @@ function Link({ state }: { state: LinkState }) {
 export function InviteForm() {
   const [state, action, pending] = useActionState(inviteMember, {})
   return (
-    <form action={action} className="narrow">
+    <form action={action} className="row invite">
       <fieldset disabled={pending}>
         <label>Correo<input name="email" type="email" required /></label>
         <label>Nombre visible<input name="display_name" required maxLength={40} /></label>
