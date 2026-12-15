@@ -28,10 +28,28 @@ export function RouteMap({ route, mine, done }: { route: RouteId; mine: RouteId 
   const [picked, setPicked] = useState<number | null>(null)
   const selected = picked ?? progress.current ?? modules.length - 1
   const [all, setAll] = useState(false)
-  // En celular, plegada, solo se ve el grupo de 5 donde vas.
+  const whole = useRef<HTMLDialogElement>(null)
+  // En celular solo se ve el grupo de 5 donde vas; la ruta entera se abre en una ventana.
   const from = Math.floor((progress.current ?? modules.length - 1) / 5) * 5
   const state = (i: number) => (bySlug.has(slug(modules[i])) ? 'done' : i === progress.current ? 'now' : 'todo')
   const label = { done: 'Completado', now: 'En curso', todo: 'Pendiente' }
+
+  const map = (className: string) => (
+    <ol className={className}>
+      {modules.map((name, i) => {
+        const { link, style } = place(i, modules.length)
+        return (
+          <li key={name} className={`${state(i)} ${link}${i < from || i > from + 4 ? ' far' : i === from + 4 ? ' cut' : ''}`} style={style}>
+            <button type="button" aria-pressed={i === selected} aria-label={`${name}, ${label[state(i)]}`} onClick={(e) => { setPicked(i); e.currentTarget.closest('dialog')?.close() }}>
+              <span className="dot" style={icon(name)}><b>{state(i) === 'done' ? '✓' : i + 1}</b></span>
+              <span className="name">{name}</span>
+              {i === progress.current && <em>Estás aquí</em>}
+            </button>
+          </li>
+        )
+      })}
+    </ol>
+  )
 
   return (
     <>
@@ -53,21 +71,22 @@ export function RouteMap({ route, mine, done }: { route: RouteId; mine: RouteId 
           )}
         <div className="muted">{progress.done} de {progress.total} módulos</div>
         <div className="bar"><i style={{ width: `${(progress.done / progress.total) * 100}%` }} /></div>
-        <ol className={all ? 'map' : 'map short'}>
-          {modules.map((name, i) => {
-            const { link, style } = place(i, modules.length)
-            return (
-              <li key={name} className={`${state(i)} ${link}${i < from || i > from + 4 ? ' far' : i === from + 4 ? ' cut' : ''}`} style={style}>
-                <button type="button" aria-pressed={i === selected} aria-label={`${name}, ${label[state(i)]}`} onClick={() => setPicked(i)}>
-                  <span className="dot" style={icon(name)}><b>{state(i) === 'done' ? '✓' : i + 1}</b></span>
-                  <span className="name">{name}</span>
-                  {i === progress.current && <em>Estás aquí</em>}
-                </button>
-              </li>
-            )
-          })}
-        </ol>
-        {!all && <button type="button" className="secondary show-all" onClick={() => setAll(true)}>Ver toda la ruta</button>}
+        {map('map short')}
+        <button type="button" className="secondary show-all" aria-haspopup="dialog" onClick={() => { setAll(true); whole.current?.showModal() }}>Ver toda la ruta</button>
+        <dialog ref={whole} className="window" aria-label="Toda la ruta" onClose={() => setAll(false)}>
+          {all && (
+            <>
+              <div className="head">
+                <div className="title">
+                  <h2>Toda la ruta</h2>
+                  <button type="button" className="secondary" onClick={() => whole.current?.close()}>Cerrar</button>
+                </div>
+                <div className="muted">{ROUTES[route].name}: {progress.done} de {progress.total} módulos</div>
+              </div>
+              <div className="inside">{map('map')}</div>
+            </>
+          )}
+        </dialog>
         <div className="muted">Toca un punto para ver su detalle. Nombres tomados de Hack The Box Academy.</div>
       </section>
       <Detail key={modules[selected]} route={route} name={modules[selected]} state={state(selected)} record={bySlug.get(slug(modules[selected]))}

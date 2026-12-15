@@ -47,13 +47,15 @@ export function RouteSteps({ title, summary, steps }: { title: string; summary: 
       </div>
       <div className="muted">{summary}</div>
       {list(steps.slice(0, 3))}
-      <dialog ref={dialog} aria-label={title}>
-        <div className="title">
-          <h2>{title}</h2>
-          <button type="button" className="secondary" onClick={() => dialog.current?.close()}>Cerrar</button>
+      <dialog ref={dialog} className="window" aria-label={title}>
+        <div className="head">
+          <div className="title">
+            <h2>{title}</h2>
+            <button type="button" className="secondary" onClick={() => dialog.current?.close()}>Cerrar</button>
+          </div>
+          <div className="muted">{summary}</div>
         </div>
-        <div className="muted">{summary}</div>
-        {list(steps)}
+        <div className="inside">{list(steps)}</div>
       </dialog>
     </section>
   )

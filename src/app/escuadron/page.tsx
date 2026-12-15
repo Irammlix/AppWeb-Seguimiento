@@ -58,7 +58,7 @@ export default async function SquadPage() {
         <div className="bar"><i style={{ width: `${Math.min(100, (goal.done / goal.goal) * 100)}%` }} /></div>
         <div className="muted">{missing > 0 ? `Faltan ${missing} y ${goal.daysLeft === 1 ? 'queda 1 día' : `quedan ${goal.daysLeft} días`}.` : 'Meta cumplida.'}</div>
       </section>
-      <div className="pair">
+      <div className="pair even">
         <section className="panel">
           <h2>Clasificación de la semana</h2>
           <div className="muted">Se reinicia los lunes. Presiona un nombre para ver su perfil.</div>

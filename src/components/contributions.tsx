@@ -6,18 +6,20 @@ import { LEVELS, Legend } from './legend'
 const DAY = 86_400_000
 const month = new Intl.DateTimeFormat('es', { month: 'short', timeZone: 'UTC' })
 
-/** 26 semanas, o menos si no caben. Con varias personas es compacto y se filtra con una lista. */
+/** Ocupa todo el ancho: hasta un año del equipo o 26 semanas de una persona. Con varias se filtra con una lista. */
 export function Contributions({ people, today }: { people: { id: string; name: string; dates: string[] }[]; today: string }) {
   const [who, setWho] = useState<string | null>(null)
-  const [weeks, setWeeks] = useState(26)
+  const [{ weeks, cell }, setSize] = useState({ weeks: 26, cell: 18 })
   const box = useRef<HTMLDivElement>(null)
   const team = people.length > 1
 
   useEffect(() => {
     const host = box.current!
     const observer = new ResizeObserver(() => {
-      const cell = team ? 20 : innerWidth <= 700 ? 22 : 34
-      setWeeks(Math.max(8, Math.min(26, Math.floor((host.clientWidth - 40) / cell))))
+      const target = innerWidth <= 700 ? 22 : team ? 24 : 34
+      const free = host.clientWidth - 36 // lo que ocupan los nombres de los días
+      const weeks = Math.max(8, Math.min(team ? 52 : 26, Math.floor(free / target)))
+      setSize({ weeks, cell: Math.max(14, Math.min(38, Math.floor((free - (weeks - 1) * 4) / weeks))) })
     })
     observer.observe(host)
     return () => observer.disconnect()
@@ -38,7 +40,7 @@ export function Contributions({ people, today }: { people: { id: string; name: s
           {people.map((p) => <option key={p.id} value={p.id}>{p.name}</option>)}
         </select>
       )}
-      <div ref={box} className={team ? 'year compact' : 'year'}>
+      <div ref={box} className="year" style={{ '--cell': `${cell}px` } as React.CSSProperties}>
         <div className="months">
           {/* La primera columna no se rotula si el mes cambia enseguida: se encimarían. */}
           {grid.map((_, w) => <span key={w}>{(w === 0 ? start(0).getUTCMonth() === start(2).getUTCMonth() : start(w).getUTCMonth() !== start(w - 1).getUTCMonth()) ? month.format(start(w)) : ''}</span>)}

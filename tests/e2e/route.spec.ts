@@ -41,8 +41,10 @@ test('en celular se ven solo los 5 módulos donde vas', async ({ page }) => {
   const all = page.getByRole('button', { name: 'Ver toda la ruta' })
   await expect(dots).toHaveCount(5)
   await all.click()
-  await expect(dots).toHaveCount(20)
-  await expect(all).toBeHidden()
+  const whole = page.getByRole('dialog', { name: 'Toda la ruta' })
+  await expect(whole.getByRole('listitem')).toHaveCount(20)
+  await whole.getByRole('button', { name: 'Cerrar' }).click()
+  await expect(dots).toHaveCount(5)
 
   await page.setViewportSize({ width: 1280, height: 800 })
   await page.reload()
